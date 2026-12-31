@@ -1,0 +1,166 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="BeamerHud.uss" />
+    <ui:VisualElement name="damage-edges" class="damage-edges" picking-mode="Ignore" />
+    <ui:VisualElement class="hud-root play-hud" picking-mode="Ignore">
+        <ui:VisualElement name="hud-cluster" class="hud-cluster">
+            <ui:VisualElement name="hud-graphics" class="hud-graphics" />
+            <ui:VisualElement class="center-readout">
+                <ui:Label name="speed-value" class="speed-value" text="0" />
+                <ui:Label name="speed-unit" class="speed-unit" text="MPH" />
+                <ui:VisualElement class="gear-pips">
+                    <ui:VisualElement name="gear-pip-1" class="gear-pip" />
+                    <ui:VisualElement name="gear-pip-2" class="gear-pip" />
+                    <ui:VisualElement name="gear-pip-3" class="gear-pip" />
+                    <ui:VisualElement name="gear-pip-4" class="gear-pip" />
+                    <ui:VisualElement name="gear-pip-5" class="gear-pip" />
+                    <ui:VisualElement name="gear-pip-6" class="gear-pip" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="status-row">
+                <ui:VisualElement class="temp-widget">
+                    <ui:VisualElement class="temp-icon">
+                        <ui:VisualElement class="temp-mercury" />
+                        <ui:VisualElement class="temp-bulb" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="status-track">
+                        <ui:VisualElement name="temp-fill" class="status-fill temp-fill" />
+                        <ui:Label name="temp-value" class="status-value" text="185" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="gas-widget" class="gas-widget">
+                    <ui:VisualElement class="status-track">
+                        <ui:VisualElement name="gas-fill" class="status-fill gas-fill" />
+                        <ui:Label name="gas-value" class="status-value" text="100%" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="fuel-icon">
+                        <ui:VisualElement class="fuel-icon-screen" />
+                        <ui:VisualElement class="fuel-icon-hose" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="score-box play-hud" picking-mode="Ignore">
+        <ui:Label name="score-rank" class="score-rank" text="ROOKIE" />
+        <ui:Label name="score-value" class="score-value" text="0" />
+        <ui:VisualElement class="score-track"><ui:VisualElement name="score-fill" class="score-fill" /></ui:VisualElement>
+        <ui:Label name="score-best" class="score-best" text="BEST 0" />
+    </ui:VisualElement>
+    <ui:VisualElement class="top-stack play-hud" picking-mode="Ignore">
+        <ui:VisualElement name="compass" class="compass"><ui:Label name="compass-turn" class="compass-turn" text="" /></ui:VisualElement>
+        <ui:VisualElement name="activity" class="activity">
+            <ui:VisualElement class="activity-card">
+                <ui:Label name="activity-time" class="activity-time" text="0:00.0" />
+                <ui:Label name="activity-info" class="activity-info" text="" />
+                <ui:VisualElement name="pizza" class="pizza">
+                    <ui:VisualElement class="pizza-track"><ui:VisualElement name="pizza-fill" class="pizza-fill" /></ui:VisualElement>
+                    <ui:Label name="pizza-value" class="pizza-value" text="PIZZA 100%" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="banner" class="banner">
+            <ui:Label name="banner-title" class="banner-title" text="" />
+            <ui:VisualElement name="banner-stars" class="banner-stars" />
+            <ui:Label name="banner-detail" class="banner-detail" text="" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="chain-box" class="chain-box play-hud" picking-mode="Ignore">
+        <ui:VisualElement name="chain" class="chain">
+            <ui:Label name="chain-label" class="chain-label" text="DRIFT" />
+            <ui:VisualElement class="chain-row">
+                <ui:Label name="chain-points" class="chain-points" text="0" />
+                <ui:Label name="chain-multiplier" class="chain-multiplier" text="x1" />
+            </ui:VisualElement>
+            <ui:VisualElement class="chain-track"><ui:VisualElement name="chain-fill" class="chain-fill" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="chain-feed" class="chain-feed" />
+    </ui:VisualElement>
+    <ui:VisualElement class="bottom-stack play-hud" picking-mode="Ignore">
+        <ui:Label name="prompt" class="prompt" text="" />
+    </ui:VisualElement>
+    <ui:VisualElement class="health-box play-hud" picking-mode="Ignore">
+        <ui:VisualElement name="health" class="health">
+            <ui:VisualElement class="health-track">
+                <ui:VisualElement name="health-ghost" class="health-ghost" />
+                <ui:VisualElement name="health-fill" class="health-fill" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="score-flyer" class="score-flyer" text="" picking-mode="Ignore" />
+    <ui:VisualElement class="map-box play-hud" picking-mode="Ignore">
+        <ui:VisualElement name="map-clip" class="map-clip" picking-mode="Ignore">
+            <ui:VisualElement name="map-land" class="map-land" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="map-live" class="map-live" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="gas-marker" class="gas-marker" picking-mode="Ignore">
+        <ui:VisualElement name="gas-marker-pointer" class="gas-marker-pointer" picking-mode="Ignore" />
+        <ui:VisualElement name="gas-marker-icon" class="gas-marker-icon" picking-mode="Ignore" />
+        <ui:Label name="gas-marker-distance" class="gas-marker-distance" text="" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="help" class="help" picking-mode="Ignore">
+        <ui:Label class="help-title" text="CONTROLS" />
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="W A S D" /><ui:Label class="help-text" text="Drive" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="SPACE" /><ui:Label class="help-text" text="Handbrake (drift)" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="IN THE AIR" /><ui:Label class="help-text" text="S / W flip, A / D roll, SHIFT boost" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="SHIFT" /><ui:Label class="help-text" text="Nitro" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="R" /><ui:Label class="help-text" text="Back to the nearest road" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="BACKSPACE" /><ui:Label class="help-text" text="Back to start" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="C" /><ui:Label class="help-text" text="Change camera" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="V" /><ui:Label class="help-text" text="Change paint" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="M" /><ui:Label class="help-text" text="World map and marker" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="N" /><ui:Label class="help-text" text="Note this spot (road problem)" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="= / -" /><ui:Label class="help-text" text="Minimap: show more / go closer" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="G" /><ui:Label class="help-text" text="Garage: cars and upgrades" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="E" /><ui:Label class="help-text" text="Start or quit event, neighbors, shops" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="F" /><ui:Label class="help-text" text="Get out, get in, steal a car" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="ON FOOT" /><ui:Label class="help-text" text="Walk, SHIFT run, SPACE jump" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="I / 1 to 5" /><ui:Label class="help-text" text="Bag and trunk / use a thing" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="MOUSE" /><ui:Label class="help-text" text="Gun: shoot, aim, R reloads" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="ESC" /><ui:Label class="help-text" text="Pause and settings" /></ui:VisualElement>
+        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="H" /><ui:Label class="help-text" text="Show or hide this" /></ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="pause" class="pause">
+        <ui:VisualElement name="pause-card" class="pause-card">
+            <ui:Label class="pause-title" text="PAUSED" />
+            <ui:Button name="pause-resume" class="pause-button pause-button--main" text="Resume" />
+            <ui:Button name="pause-garage" class="pause-button" text="Garage" />
+            <ui:Button name="pause-settings" class="pause-button" text="Settings" />
+            <ui:Button name="pause-home" class="pause-button" text="Back to start" />
+            <ui:Button name="pause-menu" class="pause-button" text="Main menu" />
+            <ui:Button name="pause-test" class="pause-button" text="Test mode: off" />
+            <ui:Button name="pause-quit" class="pause-button" text="Quit" />
+        </ui:VisualElement>
+        <ui:VisualElement name="settings" class="settings-card">
+            <ui:Label class="pause-title" text="SETTINGS" />
+            <ui:VisualElement name="settings-tabs" class="settings-tabs" />
+            <ui:VisualElement name="settings-rows" class="settings-rows" />
+            <ui:VisualElement name="settings-sure" class="settings-sure">
+                <ui:Label class="settings-sure-title" text="START OVER FROM ZERO?" />
+                <ui:Label class="settings-sure-text" text="This deletes your cars, upgrades, points, explorer level, blueprints, discoveries, open cities, best scores, your driver and all settings. It cannot be undone." />
+                <ui:VisualElement class="settings-sure-buttons">
+                    <ui:Button name="settings-keep" class="pause-button pause-button--main settings-keep" text="Keep my game" />
+                    <ui:Button name="settings-erase" class="pause-button settings-erase" text="Delete everything" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="settings-footer" class="settings-footer">
+                <ui:Button name="settings-reset" class="pause-button settings-reset" text="Default settings" />
+                <ui:Button name="settings-factory" class="pause-button settings-reset" text="Factory reset" />
+                <ui:Button name="settings-back" class="pause-button pause-button--main settings-back" text="Done" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="blast-flash" class="blast-flash" picking-mode="Ignore" />
+    <ui:VisualElement name="gameover" class="gameover">
+        <ui:VisualElement name="gameover-card" class="gameover-card">
+            <ui:Label name="gameover-title" class="gameover-title" text="Try Again?" />
+            <ui:Label name="gameover-line" class="gameover-line" text="" />
+            <ui:Label name="gameover-score" class="gameover-score" text="" />
+            <ui:Label name="gameover-rank" class="gameover-rank" text="" />
+            <ui:VisualElement class="gameover-buttons">
+                <ui:Button name="gameover-retry" class="pause-button pause-button--main gameover-button" text="Retry" />
+                <ui:Button name="gameover-exit" class="pause-button gameover-button" text="Exit" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
