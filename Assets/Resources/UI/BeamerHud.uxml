@@ -109,7 +109,6 @@
         <ui:VisualElement class="help-row"><ui:Label class="help-key" text="C" /><ui:Label class="help-text" text="Change camera" /></ui:VisualElement>
         <ui:VisualElement class="help-row"><ui:Label class="help-key" text="V" /><ui:Label class="help-text" text="Change paint" /></ui:VisualElement>
         <ui:VisualElement class="help-row"><ui:Label class="help-key" text="M" /><ui:Label class="help-text" text="World map and marker" /></ui:VisualElement>
-        <ui:VisualElement class="help-row"><ui:Label class="help-key" text="N" /><ui:Label class="help-text" text="Note this spot (road problem)" /></ui:VisualElement>
         <ui:VisualElement class="help-row"><ui:Label class="help-key" text="= / -" /><ui:Label class="help-text" text="Minimap: show more / go closer" /></ui:VisualElement>
         <ui:VisualElement class="help-row"><ui:Label class="help-key" text="G" /><ui:Label class="help-text" text="Garage: cars and upgrades" /></ui:VisualElement>
         <ui:VisualElement class="help-row"><ui:Label class="help-key" text="E" /><ui:Label class="help-text" text="Start or quit event, neighbors, shops" /></ui:VisualElement>
@@ -128,7 +127,7 @@
             <ui:Button name="pause-settings" class="pause-button" text="Settings" />
             <ui:Button name="pause-home" class="pause-button" text="Back to start" />
             <ui:Button name="pause-menu" class="pause-button" text="Main menu" />
-            <ui:Button name="pause-test" class="pause-button" text="Test mode: off" />
+            <ui:Button name="pause-github" class="pause-button" text="GitHub page" />
             <ui:Button name="pause-quit" class="pause-button" text="Quit" />
         </ui:VisualElement>
         <ui:VisualElement name="settings" class="settings-card">
@@ -148,6 +147,7 @@
                 <ui:Button name="settings-factory" class="pause-button settings-reset" text="Factory reset" />
                 <ui:Button name="settings-back" class="pause-button pause-button--main settings-back" text="Done" />
             </ui:VisualElement>
+            <ui:Button name="settings-github" class="settings-github" text="github.com/Sharpzify/beamer" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="blast-flash" class="blast-flash" picking-mode="Ignore" />

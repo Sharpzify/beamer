@@ -40,7 +40,7 @@ namespace Beamer.Game
         /// <summary>Something small: a few points and they let the player go.</summary>
         public void Ticket(string why, bool last)
         {
-            int price = Garage.Testing ? 0 : Mathf.Min(50, Wallet);
+            int price = Mathf.Min(50, Wallet);
             if (price > 0) Spend(price);
             CarAudio.Beep();
             ShowBanner("TICKET", why + (price > 0 ? "   -" + price + " points" : "") + (last ? "   One more and they come after you." : ""), 2.8f, Say.Normal, "police");
@@ -58,7 +58,7 @@ namespace Beamer.Game
             GameOver = Busted = true;
             GameOverTime = 0f;
             BankChain();
-            Bail = Garage.Testing ? 0 : Mathf.Min(Wallet, Mathf.Max(ArrestStars * 125, Mathf.RoundToInt(Wallet * 0.025f * ArrestStars / 25f) * 25));
+            Bail = Mathf.Min(Wallet, Mathf.Max(ArrestStars * 125, Mathf.RoundToInt(Wallet * 0.025f * ArrestStars / 25f) * 25));
             if (Bail > 0) Spend(Bail);
             SaveExploration();
             PlayerPrefs.Save();
@@ -71,6 +71,7 @@ namespace Beamer.Game
             PutGunAway();
             if (Inventory.LoseLoot(ArrestStars >= 2)) Charges.Add(ArrestStars >= 2 ? "Guns and stolen things   taken away" : "Stolen things   taken away");
             hitStop = 0f;
+            Time.timeScale = 1f;
             chaseCamera.WatchArrest(car.Place);
             CarAudio.Thunk(0.9f);
             foreach (EventStart start in starts) start.Beacon.SetActive(false);

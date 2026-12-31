@@ -64,7 +64,8 @@ namespace Beamer.Game
             if (!DriveInput.ActionPressed) return;
             string sold = Garage.Borrowed.Name;
             ReturnOwnCar();
-            if (!Garage.Testing) { Earn(worth); PlayerPrefs.SetInt(SoldKey, PlayerPrefs.GetInt(SoldKey, 0) + 1); }
+            Earn(worth);
+            PlayerPrefs.SetInt(SoldKey, PlayerPrefs.GetInt(SoldKey, 0) + 1);
             CarAudio.Fanfare();
             int bonus = Mathf.Min(50, PlayerPrefs.GetInt(SoldKey, 0) * 5);
             ShowBanner("SOLD   +" + worth.ToString("N0"), "The " + sold.ToLowerInvariant() + " is gone and your own car is here. " + (bonus < 50 ? "Rico likes you: +" + bonus + "% next time." : "You are his best customer."), 4.5f, Say.Now);

@@ -145,7 +145,7 @@ namespace Beamer.Game
             float wanted = 0f;
             Vector3 aim = body.position + transform.forward * 10f;
             if (Deserted) wanted = 0f;
-            else if (Now == Duty.Patrol) aim = Cruise(out wanted);
+            else if (Now == Duty.Patrol) { if (!Waiting) aim = Cruise(out wanted); } // otherwise the crew is on its way back
             else if (Now == Duty.Chase) aim = Hunt(toPlayer, dt, out wanted);
 
             if (Now != Duty.Block && !Waiting)

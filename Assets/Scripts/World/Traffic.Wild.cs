@@ -61,6 +61,18 @@ namespace Beamer.World
             WildWanted = Mathf.Min(Mathf.CeilToInt(Beamer.Core.GameSettings.TrafficCount * (racing ? 0.1f : 0.46f)), Mathf.CeilToInt(metres / 85f));
         }
 
+        /// <summary>Away from Beamer City cars are only switched off, so that they are there again later.</summary>
+        private void ThinOut()
+        {
+            Survey();
+            for (int i = Cars.Count - 1; i >= 0 && WildCount > WildWanted; i--)
+            {
+                if (!Cars[i].Wild || !Cars[i].gameObject.activeSelf) continue;
+                Cars[i].SwitchOff();
+                WildCount--;
+            }
+        }
+
         /// <summary>One car at a time over a junction in the far cities.</summary>
         public bool TryCross(TrafficCar car, int node)
         {
@@ -98,6 +110,7 @@ namespace Beamer.World
             car.transform.SetParent(parent, true);
             car.Park(position, turn);
             townCars.Add(car);
+            car.gameObject.SetActive(Beamer.Core.GameSettings.ParkedCars.Value == 1);
         }
     }
 
@@ -124,8 +137,16 @@ namespace Beamer.World
         /// <summary>Comes back wherever the player can meet it.</summary>
         private void Respawn()
         {
-            if (manager.Away || road != null && manager.WildCount <= manager.WildWanted && manager.Nearby.Count > 0) PlaceInWild();
+            if (manager.Away && manager.WildCount > manager.WildWanted) SwitchOff();
+            else if (manager.Away || road != null && manager.WildCount <= manager.WildWanted && manager.Nearby.Count > 0) PlaceInWild();
             else PlaceOnRoad(70f);
+        }
+
+        public void SwitchOff()
+        {
+            Clean();
+            LeaveWild();
+            gameObject.SetActive(false);
         }
 
         /// <summary>Puts the car on a highway or a street of a far city, out of sight or far enough away.</summary>

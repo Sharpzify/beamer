@@ -548,8 +548,8 @@ namespace Beamer.Game
             figure.GoLimp(v + Vector3.up * Mathf.Min(9f, 2f + v.magnitude * 0.25f), Random.insideUnitSphere * 6f);
             figure.PassThrough(by.gameObject);
             CarAudio.Crash(HitKind.Wood, Mathf.Clamp(v.magnitude * 0.3f, 1.5f, 6f));
-            if (home != null) { home.DriverOut = false; home = null; }
-            people.Hurt(by);
+            people.Hurt(by); // first, or the same car would be asked for a witness
+            if (home != null) { home.HeldUp = home.DriverOut = false; home = null; }
             Destroy(gameObject, 9f);
         }
     }

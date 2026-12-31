@@ -437,12 +437,14 @@ namespace Beamer.Game
             SmashProp prop = other != null ? other.GetComponent<SmashProp>() : null;
             CarAudio.Crash(vehicle ? HitKind.Car : prop != null ? prop.Sound : other != null ? HitKind.Wood
                 : Mathf.Abs(collision.GetContact(0).normal.y) > 0.6f ? HitKind.Ground : HitKind.Wall, change);
+            if (car.Empty) return; // somebody drove into it while the player was away
             crashRest = 1.2f;
             chaseCamera.Jolt(change * 0.07f);
             ShakePizza(change * 0.022f);
             if (change > 11f && Beamer.Core.GameSettings.SlowMotion.Value == 1) hitStop = Mathf.Min(0.18f + change * 0.008f, 0.45f);
             if (collision.rigidbody != null && collision.rigidbody.GetComponent<TrafficCar>() != null)
             {
+                if (!police.AtFault(collision.rigidbody)) return;
                 AddToChain("TRAFFIC HIT", 60f + change * 15f, true);
                 if (change > 2.5f) police.Report("Cars hit", 0.34f, "Hit and run.");
             }

@@ -253,11 +253,15 @@ namespace Beamer.Game
         /// <summary>The player and a police car touched.</summary>
         public void Rammed(PoliceCar car, float change, Collision collision)
         {
-            // Whoever came flying in is to blame.
-            Vector3 between = (car.transform.position - Car.transform.position).normalized;
-            float mine = Vector3.Dot(before, between), theirs = Vector3.Dot(car.Body.linearVelocity, -between);
-            if (change < 3f || mine < theirs + 3f) return;
+            if (change < 3f || !AtFault(car.Body)) return;
             Report("Police cars rammed", 0.75f, "You rammed a police car.", false, true);
+        }
+
+        /// <summary>Whoever came flying in is to blame.</summary>
+        public bool AtFault(Rigidbody other)
+        {
+            Vector3 between = (other.transform.position - Car.transform.position).normalized;
+            return Vector3.Dot(before, between) >= Vector3.Dot(other.linearVelocity, -between) + 3f;
         }
 
         public void Lost(PoliceCar car, bool byPlayer)

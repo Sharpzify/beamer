@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Beamer.Game
@@ -129,7 +128,6 @@ namespace Beamer.Game
 
         public static void Reload()
         {
-            trial = null;
             Borrowed = null;
             StartInPip();
             LockFreeCoupe();
@@ -141,27 +139,6 @@ namespace Beamer.Game
             string id = PlayerPrefs.GetString(CarKey, Cars[0].Id);
             own = Array.Find(Cars, c => c.Id == id && Owned(c)) ?? Cars[0];
             MapLevel = Mathf.Clamp(PlayerPrefs.GetInt(MapKey, 0), 0, MaxLevel);
-        }
-
-        // ---- test mode (Ctrl+F), temporary ----
-
-        /// <summary>What was bought while testing. It is forgotten afterwards; the real save is not touched. Null when not testing.</summary>
-        private static Dictionary<string, int> trial;
-        public static bool Testing => trial != null;
-
-        public static void Test(bool on)
-        {
-            trial = on ? new Dictionary<string, int>() : null;
-            if (!on) Read();
-            Changed?.Invoke();
-        }
-
-        private static int Get(string key) => trial != null && trial.TryGetValue(key, out int value) ? value : PlayerPrefs.GetInt(key, 0);
-
-        private static void Set(string key, int value)
-        {
-            if (trial != null) trial[key] = value;
-            else PlayerPrefs.SetInt(key, value);
         }
 
         // ---- old saves ----
@@ -193,19 +170,19 @@ namespace Beamer.Game
 
         // ---- cars ----
 
-        public static bool Owned(CarSpec car) => car.Id == "pip" || Get(OwnKey + car.Id) == 1;
+        public static bool Owned(CarSpec car) => car.Id == "pip" || PlayerPrefs.GetInt(OwnKey + car.Id, 0) == 1;
 
         public static void Choose(CarSpec car)
         {
             own = car;
             Borrowed = null;
-            if (!Testing) PlayerPrefs.SetString(CarKey, car.Id);
+            PlayerPrefs.SetString(CarKey, car.Id);
             Save();
         }
 
         public static void Own(CarSpec car)
         {
-            Set(OwnKey + car.Id, 1);
+            PlayerPrefs.SetInt(OwnKey + car.Id, 1);
             Save();
         }
 
@@ -214,7 +191,7 @@ namespace Beamer.Game
 
         // ---- upgrades ----
 
-        public static int Level(CarSpec car, Upgrade kind) => Mathf.Clamp(Get(UpKey + car.Id + "." + kind), 0, MaxLevel);
+        public static int Level(CarSpec car, Upgrade kind) => Mathf.Clamp(PlayerPrefs.GetInt(UpKey + car.Id + "." + kind, 0), 0, MaxLevel);
         public static int Level(Upgrade kind) => Level(Car, kind);
         public static int Price(CarSpec car, int level) => Mathf.RoundToInt(UpgradePrices[level] * car.Cost / 100f) * 100;
         public static int MapPrice(int level) => MapPrices[level];
@@ -224,40 +201,38 @@ namespace Beamer.Game
 
         public static void Improve(CarSpec car, Upgrade kind)
         {
-            Set(UpKey + car.Id + "." + kind, Level(car, kind) + 1);
+            PlayerPrefs.SetInt(UpKey + car.Id + "." + kind, Level(car, kind) + 1);
             Save();
         }
 
         public static void ImproveMap()
         {
             MapLevel = Mathf.Min(MaxLevel, MapLevel + 1);
-            Set(MapKey, MapLevel);
+            PlayerPrefs.SetInt(MapKey, MapLevel);
             Save();
         }
 
         // ---- cities ----
 
-        public static bool CityOpen(string id) => Get(CityKey + id) == 1;
+        public static bool CityOpen(string id) => PlayerPrefs.GetInt(CityKey + id, 0) == 1;
 
         public static void OpenCity(string id)
         {
-            Set(CityKey + id, 1);
+            PlayerPrefs.SetInt(CityKey + id, 1);
             Save();
         }
 
         // ---- blueprints ----
 
-        /// <summary>Really found, also while testing.</summary>
-        private static bool Holds(string id) => PlayerPrefs.GetInt(PrintKey + id, 0) == 1;
-        public static bool HasBlueprint(string id) => Testing || Holds(id);
-        public static int BlueprintsFound { get { int n = 0; foreach ((string id, _, _) in Blueprints) if (Holds(id)) n++; return n; } }
+        public static bool HasBlueprint(string id) => PlayerPrefs.GetInt(PrintKey + id, 0) == 1;
+        public static int BlueprintsFound { get { int n = 0; foreach ((string id, _, _) in Blueprints) if (HasBlueprint(id)) n++; return n; } }
         public static string BlueprintName(string id) => Array.Find(Blueprints, b => b.Id == id).Name;
         public static string BlueprintHint(string id) => Array.Find(Blueprints, b => b.Id == id).Hint;
 
         /// <summary>False when it was already there.</summary>
         public static bool AddBlueprint(string id)
         {
-            if (Holds(id)) return false;
+            if (HasBlueprint(id)) return false;
             PlayerPrefs.SetInt(PrintKey + id, 1);
             Save();
             return true;

@@ -23,6 +23,8 @@ namespace Beamer.World
         private void ShowParked()
         {
             bool show = Beamer.Core.GameSettings.ParkedCars.Value == 1;
+            foreach (TrafficCar car in townCars) if (car != null && car.gameObject.activeSelf != show) car.gameObject.SetActive(show);
+            if (away) return;
             for (int i = 0; i < parkedCars.Count && i < essentialFrom; i++)
                 if (parkedCars[i].gameObject.activeSelf != show) parkedCars[i].gameObject.SetActive(show);
         }
@@ -207,8 +209,8 @@ namespace Beamer.World
         /// <summary>Adds or removes moving cars until there are as many as the settings menu asks for.</summary>
         private void MatchSettings()
         {
-            if (away) return;
             ShowParked();
+            if (away) { ThinOut(); return; }
             int wanted = Beamer.Core.GameSettings.TrafficCount;
             if (racing) wanted = Mathf.CeilToInt(wanted / 5f);
             while (Cars.Count > wanted)

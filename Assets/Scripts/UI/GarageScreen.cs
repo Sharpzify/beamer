@@ -135,14 +135,6 @@ namespace Beamer.UI
             camera.transform.SetPositionAndRotation(focus - turn * Vector3.forward * far, turn);
         }
 
-        /// <summary>What the player owns changed from outside.</summary>
-        public void Reload()
-        {
-            if (!Open) return;
-            index = Mathf.Max(0, Array.IndexOf(Garage.Cars, Garage.Car));
-            Refresh(true);
-        }
-
         private void Turn(int by)
         {
             index = (index + by + Garage.Cars.Length) % Garage.Cars.Length;

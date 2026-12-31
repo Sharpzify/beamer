@@ -296,7 +296,7 @@
 .pizza-value { font-size: 12px; margin: 0; padding: 0; color: rgb(255, 214, 140); -unity-font-style: bold; }
 .banner-stars { width: 220px; height: 44px; margin-top: 2px; }
 
-.settings-card { width: 640px; padding: 26px 30px; background-color: rgb(20, 27, 38); border-radius: 16px; }
+.settings-card { width: 640px; padding: 20px 30px; background-color: rgb(20, 27, 38); border-radius: 16px; }
 .settings-tabs { flex-direction: row; margin-bottom: 14px; }
 .settings-tab { flex-grow: 1; flex-basis: 0; height: 40px; margin: 0 4px; font-size: 15px; color: rgb(190, 202, 216); background-color: rgb(32, 42, 57); border-width: 0; border-radius: 9px; }
 .settings-tab:hover { background-color: rgb(44, 56, 74); }
@@ -311,9 +311,11 @@
 .settings-value { margin: 0 0 4px 0; padding: 0; font-size: 15px; color: rgb(250, 252, 255); -unity-font-style: bold; -unity-text-align: middle-center; }
 .settings-track { width: 120px; height: 4px; background-color: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
 .settings-fill { height: 100%; background-color: rgb(255, 190, 80); }
-.settings-footer { flex-direction: row; margin-top: 16px; }
+.settings-footer { flex-direction: row; margin-top: 10px; }
 .settings-reset { flex-grow: 1; margin: 0 8px 0 0; }
 .settings-back { flex-grow: 2; margin: 0; }
+.settings-github { align-self: center; height: 22px; margin: 4px 0 -10px 0; padding: 0 12px; font-size: 14px; color: rgb(150, 172, 198); background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.settings-github:hover { color: rgb(255, 190, 80); }
 .busted-skip { margin: 8px 0 0 0; }
 
 .damage-edges { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; }
@@ -461,11 +463,14 @@
 .home-row { flex-direction: row; margin: 6px -4px 14px -4px; }
 .home-button { flex-grow: 1; flex-basis: 0; height: 44px; margin: 0 4px; font-size: 16px; color: rgb(255, 255, 255); background-color: rgba(40, 10, 50, 0.34); border-width: 0; border-radius: 12px; -unity-font-style: bold; }
 .home-button:hover { background-color: rgba(255, 255, 255, 0.24); }
+.home-row--web { margin-top: -6px; }
+.home-update { flex-grow: 2; }
+.home-update--ready { color: rgb(110, 24, 74); background-color: rgb(255, 214, 120); }
+.home-update--ready:hover { background-color: rgb(255, 228, 160); }
 .home-wallet { margin: 0; padding: 0; font-size: 14px; color: rgb(255, 240, 230); }
 .world-lock { font-size: 11px; color: rgb(255, 178, 92); }
-.test-tag { position: absolute; left: 50%; width: 180px; margin-left: -90px; bottom: 2px; -unity-text-align: middle-center; padding: 1px 6px; font-size: 11px; color: rgb(30, 20, 4); background-color: rgb(255, 196, 70); border-radius: 6px; -unity-font-style: bold; }
 
-.settings-sure { display: none; height: 498px; align-items: center; justify-content: center; }
+.settings-sure { display: none; height: 492px; align-items: center; justify-content: center; }
 .settings-sure-title { margin: 0 0 14px 0; padding: 0; font-size: 30px; color: rgb(255, 122, 96); -unity-font-style: bold; }
 .settings-sure-text { width: 500px; margin: 0 0 30px 0; padding: 0; font-size: 18px; color: rgb(226, 234, 243); white-space: normal; -unity-text-align: middle-center; }
 .settings-sure-buttons { flex-direction: row; }

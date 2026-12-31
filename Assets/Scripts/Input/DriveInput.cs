@@ -27,12 +27,8 @@ namespace Beamer.Input
         public static bool HelpPressed { get; private set; }
         public static bool MapPressed { get; private set; }
         public static bool GaragePressed { get; private set; }
-        /// <summary>N: writes down where the player is.</summary>
-        public static bool SpotPressed { get; private set; }
         /// <summary>1 when the minimap should show more (= key), -1 when it should go closer (- key).</summary>
         public static int MapZoom { get; private set; }
-        /// <summary>Ctrl+F, temporary.</summary>
-        public static bool TestPressed { get; private set; }
 
         /// <summary>The player is out of the car: the driving controls rest and the same keys walk.</summary>
         public static bool OnFoot { get; set; }
@@ -64,10 +60,10 @@ namespace Beamer.Input
             touchSteering = touchThrottle = touchBrake = 0f;
             Nitro = RecoverPressed = HomePressed = CameraPressed = PaintPressed = false;
             MapZoom = ItemPressed = 0;
-            SpotPressed = Typing = OnFoot = Run = JumpPressed = DoorPressed = BagPressed = false;
+            Typing = OnFoot = Run = JumpPressed = DoorPressed = BagPressed = false;
             Walk = Vector2.zero;
             FirePressed = FireHeld = Aim = false;
-            ActionPressed = PausePressed = HelpPressed = MapPressed = GaragePressed = TestPressed = false;
+            ActionPressed = PausePressed = HelpPressed = MapPressed = GaragePressed = false;
         }
 
         public static void SetTouch(float steering, float throttle, float brake)
@@ -81,9 +77,9 @@ namespace Beamer.Input
         {
             float steer = touchSteering, throttle = touchThrottle, brake = touchBrake, handbrake = 0f;
             bool nitro = false, recover = false, home = false, view = false;
-            bool paint = false, action = false, pause = false, help = false, map = false, garage = false, test = false;
+            bool paint = false, action = false, pause = false, help = false, map = false, garage = false;
             int zoom = 0, item = 0;
-            bool jump = false, door = false, bag = false, spot = false;
+            bool jump = false, door = false, bag = false;
 
             Keyboard k = Keyboard.current;
             if (k != null && !Typing)
@@ -105,10 +101,8 @@ namespace Beamer.Input
                 if (k.equalsKey.wasPressedThisFrame || k.numpadPlusKey.wasPressedThisFrame) zoom = 1;
                 if (k.minusKey.wasPressedThisFrame || k.numpadMinusKey.wasPressedThisFrame) zoom = -1;
                 garage = k.gKey.wasPressedThisFrame;
-                test = k.ctrlKey.isPressed && k.fKey.wasPressedThisFrame;
                 door = !k.ctrlKey.isPressed && k.fKey.wasPressedThisFrame;
                 bag = k.iKey.wasPressedThisFrame || k.tabKey.wasPressedThisFrame;
-                spot = k.nKey.wasPressedThisFrame;
                 jump = k.spaceKey.wasPressedThisFrame;
                 item = k.digit1Key.wasPressedThisFrame ? 1 : k.digit2Key.wasPressedThisFrame ? 2 : k.digit3Key.wasPressedThisFrame ? 3 : k.digit4Key.wasPressedThisFrame ? 4 : k.digit5Key.wasPressedThisFrame ? 5 : 0;
             }
@@ -156,11 +150,10 @@ namespace Beamer.Input
             JumpPressed = OnFoot && jump;
             DoorPressed = door;
             BagPressed = bag;
-            SpotPressed = spot;
             ItemPressed = item;
             MapZoom = zoom;
             RecoverPressed = recover; HomePressed = home; CameraPressed = view; PaintPressed = paint;
-            ActionPressed = action; PausePressed = pause; HelpPressed = help; MapPressed = map; GaragePressed = garage; TestPressed = test;
+            ActionPressed = action; PausePressed = pause; HelpPressed = help; MapPressed = map; GaragePressed = garage;
         }
     }
 }

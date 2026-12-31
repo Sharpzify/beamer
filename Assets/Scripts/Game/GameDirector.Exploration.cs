@@ -153,35 +153,6 @@ namespace Beamer.Game
             SaveExploration();
         }
 
-        /// <summary>
-        /// N: copies where the player is, so a problem with a road can be reported exactly. In the editor every spot is also
-        /// added to road-spots.txt in the project folder.
-        /// </summary>
-        public void NoteSpot()
-        {
-            Vector3 p = car.Place;
-            string F(float v) => v.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
-            RoadGraph.NearestLane(p, car.Me.forward, 0f, out Vector3 lane, out _);
-            string road = "off road", land = WorldMap.FromHome(p.x, p.z) < WorldMap.HomeHalf ? "Beamer City" : WorldMap.BiomeAt(p).ToString();
-            float best = 14f;
-            foreach (WildRoad wild in WorldMap.Roads)
-                foreach (Vector3 point in wild.Points)
-                {
-                    float away = new Vector2(point.x - p.x, point.z - p.z).magnitude;
-                    if (away >= best) continue;
-                    best = away;
-                    road = string.IsNullOrEmpty(wild.Name) ? wild.Highway ? "highway" : wild.Dirt ? "dirt track" : "road" : wild.Name;
-                }
-            if (road == "off road" && new Vector2(lane.x - p.x, lane.z - p.z).magnitude < 8f) road = "street";
-            string text = "x " + F(p.x) + "  y " + F(p.y) + "  z " + F(p.z) + "  heading " + F(car.Me.eulerAngles.y) + "  (" + land + ", " + road + ")";
-            GUIUtility.systemCopyBuffer = text;
-            string file = System.IO.Path.Combine(Application.isEditor ? System.IO.Path.GetDirectoryName(Application.dataPath) : Application.persistentDataPath, "road-spots.txt");
-            try { System.IO.File.AppendAllText(file, System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "  " + text + System.Environment.NewLine); }
-            catch (System.IO.IOException) { } // still on the clipboard
-            CarAudio.Beep();
-            ShowBanner("SPOT COPIED", text, 3.5f, Say.Small, "spot");
-        }
-
         private void Reveal(Vector3 p)
         {
             int cx = Mathf.FloorToInt((p.x - WorldMap.MinX) / SeenCell), cz = Mathf.FloorToInt((p.z - WorldMap.MinZ) / SeenCell), fresh = 0;

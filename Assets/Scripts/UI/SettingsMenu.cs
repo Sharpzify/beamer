@@ -37,6 +37,7 @@ namespace Beamer.UI
             root.Q<Button>("settings-factory").clicked += () => Ask(true);
             root.Q<Button>("settings-keep").clicked += () => Ask(false);
             root.Q<Button>("settings-erase").clicked += FactoryReset.Begin;
+            root.Q<Button>("settings-github").clicked += GameUpdate.OpenPage;
             Show(false);
         }
 

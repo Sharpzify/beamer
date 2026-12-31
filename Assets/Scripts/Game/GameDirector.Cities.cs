@@ -16,7 +16,7 @@ namespace Beamer.Game
         private float wallRest;
 
         public bool CityOpen(Town town) => Garage.CityOpen(town.Id);
-        public bool LevelFor(Town town) => Garage.Testing || Level + 1 >= town.NeedLevel;
+        public bool LevelFor(Town town) => Level + 1 >= town.NeedLevel;
         /// <summary>What it takes to get in, for signs and menus.</summary>
         public string CityPrice(Town town) => LevelFor(town) ? town.Price.ToString("N0") + " points" : "Explorer level " + town.NeedLevel + " and " + town.Price.ToString("N0") + " points";
 

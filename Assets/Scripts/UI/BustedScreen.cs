@@ -130,7 +130,7 @@ namespace Beamer.UI
             charges.Clear();
             for (int i = 0; i < director.Charges.Count && i < 7; i++) Text(charges, director.Charges[i], "busted-charge");
             fine.text = director.Bail > 0 ? "Bail paid: " + director.Bail.ToString("N0") + " points" : "Let go with a warning";
-            if (!Garage.Testing) fine.text += "\nSentence: pick up " + director.BagsAfterArrest + " trash bags";
+            fine.text += "\nSentence: pick up " + director.BagsAfterArrest + " trash bags";
             int price = director.BuyOffPrice(director.BagsAfterArrest);
             skip.style.display = director.BagsAfterArrest > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             skip.SetEnabled(director.CanPay(price));

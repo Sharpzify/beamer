@@ -28,8 +28,8 @@ namespace Beamer.Game
 
         private const int MostBags = 7;
         /// <summary>What the last arrest adds, and what then lies around in all.</summary>
-        public int SentenceBags => Garage.Testing ? 0 : ArrestStars >= 3 ? 5 : ArrestStars == 2 ? 3 : 2;
-        public int BagsAfterArrest => Garage.Testing ? 0 : Mathf.Min(MostBags, ServiceLeft + SentenceBags);
+        public int SentenceBags => ArrestStars >= 3 ? 5 : ArrestStars == 2 ? 3 : 2;
+        public int BagsAfterArrest => Mathf.Min(MostBags, ServiceLeft + SentenceBags);
         private bool boughtOff;
 
         /// <summary>What it costs to let somebody else pick up this many bags: a little more than the bail.</summary>
@@ -99,7 +99,9 @@ namespace Beamer.Game
             car.WalkerVelocity = Vector3.zero;
             chaseCamera.LookAlong(Quaternion.LookRotation(-stationFront).eulerAngles.y + 28f, 8f); // sees them come out
             StartCoroutine(ComeOut(door));
-            if (!Garage.Testing) { ServiceLeft = boughtOff ? 0 : BagsAfterArrest; ServiceSize = ServiceLeft; SaveService(); }
+            ServiceLeft = boughtOff ? 0 : BagsAfterArrest;
+            ServiceSize = ServiceLeft;
+            SaveService();
             boughtOff = false;
             litterIn = 0f;
         }

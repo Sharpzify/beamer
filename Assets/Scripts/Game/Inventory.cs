@@ -79,7 +79,6 @@ namespace Beamer.Game
         private static void Save()
         {
             Version++;
-            if (Garage.Testing) return; // nothing from the test mode is kept
             PlayerPrefs.SetString(BagKey, Write(Bag));
             PlayerPrefs.SetString(TrunkKey, Write(Trunk));
         }

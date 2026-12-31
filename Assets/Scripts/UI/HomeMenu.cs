@@ -20,7 +20,9 @@ namespace Beamer.UI
         private readonly Beamer.Vehicle.CubeCarController car;
         private readonly VisualElement screen;
         private readonly Label mapName, mapLine, carName, carLine, wallet;
-        private readonly Button start;
+        private readonly Button start, update;
+        private readonly Beamer.Core.GameUpdate updater;
+        private string shownUpdate = "";
         private readonly Texture2D sunset;
         private readonly Action play;
         private readonly List<Spot> spots = new List<Spot>();
@@ -30,10 +32,11 @@ namespace Beamer.UI
 
         public bool Open { get; private set; }
 
-        public HomeMenu(VisualElement root, GameDirector game, Beamer.Vehicle.CubeCarController vehicle, Action begin, Action garage, Action driver, Action settings, Action quit)
+        public HomeMenu(VisualElement root, GameDirector game, Beamer.Vehicle.CubeCarController vehicle, Beamer.Core.GameUpdate updates, Action begin, Action garage, Action driver, Action settings, Action quit)
         {
             director = game;
             car = vehicle;
+            updater = updates;
             play = begin;
             screen = Box(root, "home");
             screen.PlaceBehind(root.Q("pause"));
@@ -51,6 +54,12 @@ namespace Beamer.UI
             Press(row, "Driver", "home-button", driver).name = "home-driver";
             Press(row, "Settings", "home-button", settings).name = "home-settings";
             Press(row, "Quit", "home-button", quit).name = "home-quit";
+            VisualElement web = Box(side, "home-row");
+            web.AddToClassList("home-row--web");
+            Press(web, "GitHub", "home-button", Beamer.Core.GameUpdate.OpenPage).name = "home-github";
+            update = Press(web, "", "home-button", updater.Install);
+            update.name = "home-update";
+            update.AddToClassList("home-update");
             wallet = Text(side, "", "home-wallet");
             screen.style.display = DisplayStyle.None;
         }
@@ -182,6 +191,7 @@ namespace Beamer.UI
                 at += Vector3.Cross(Vector3.up, along) * 5.7f + Vector3.up * 0.15f;
                 turn = Quaternion.LookRotation(along);
             }
+            director.ComeAlong();
             car.StartAt(at, turn);
             settle = 1f;
         }
@@ -216,10 +226,20 @@ namespace Beamer.UI
             play();
         }
 
+        private void ShowUpdate()
+        {
+            string text = updater.Text;
+            if (text == shownUpdate) return;
+            update.text = shownUpdate = text;
+            update.SetEnabled(updater.CanPress);
+            update.EnableInClassList("home-update--ready", updater.CanPress);
+        }
+
         /// <summary>Time runs for a moment after the car was put down, so it settles on its springs; then the world stands still.</summary>
         public void Update(float dt, bool covered)
         {
             if (!Open) return;
+            ShowUpdate();
             settle -= dt;
             Time.timeScale = settle > 0f && !covered ? 1f : 0f;
             if (!covered && Beamer.Input.DriveInput.ActionPressed) { Begin(); return; }

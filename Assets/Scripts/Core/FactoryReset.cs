@@ -25,6 +25,9 @@ namespace Beamer.Core
             if (!pending) return;
             pending = false;
             PlayerPrefs.DeleteAll();
+            Beamer.Input.DriveInput.OnFoot = false;
+            Beamer.World.WorldMood.Indoors = false;
+            Beamer.World.TrafficCar.RushHour = false;
             GameSettings.Reload();
             Beamer.Game.Garage.Reload();
             Beamer.Game.Inventory.Reload();

@@ -270,6 +270,7 @@ namespace Beamer.Game
         private bool Lost(Ride ride) => GameOver || walker.Lying || ride.At == null || !ride.At.gameObject.activeInHierarchy || ride.Kind == RideKind.Traffic && ride.Traffic.Wrecked || ride.Kind == RideKind.Police && ride.Police.Wrecked;
 
         private Runaway pulledOut;
+        private TrafficCar entering; // waits until the player is in
 
         private IEnumerator GetIn(Ride ride)
         {
@@ -277,7 +278,7 @@ namespace Beamer.Game
             pulledOut = null;
             changing = true;
             walker.Held = true;
-            if (ride.Kind == RideKind.Traffic) ride.Traffic.HeldUp = true;
+            if (ride.Kind == RideKind.Traffic) { entering = ride.Traffic; entering.HeldUp = true; }
             bool ok = false;
             float side = -1f;
             if (!ride.Driven && ride.At.InverseTransformPoint(walker.transform.position).x > 0f) side = 1f;
@@ -323,6 +324,7 @@ namespace Beamer.Game
             }
             else ok = false;
             changing = false;
+            entering = null;
             if (!ok)
             {
                 if (ride.Kind == RideKind.Traffic && ride.Traffic != null) ride.Traffic.HeldUp = false;
@@ -417,6 +419,9 @@ namespace Beamer.Game
         private void BackInOwnCar()
         {
             StopAllCoroutines();
+            if (entering != null) entering.HeldUp = false;
+            entering = null;
+            if (pulledOut != null) pulledOut.Held = false;
             Curtain = 0f;
             PutGunAway();
             if (boarding != null) Destroy(boarding.gameObject);
@@ -432,6 +437,12 @@ namespace Beamer.Game
             PlaceRoofSign();
         }
 
+        /// <summary>The main menu is about to put the car somewhere else, and the player has to come along.</summary>
+        public void ComeAlong()
+        {
+            if (OnFoot) BackInOwnCar();
+        }
+
         /// <summary>From the pause menu.</summary>
         public void GoHome()
         {
@@ -443,7 +454,7 @@ namespace Beamer.Game
         private void OnKnockedOut()
         {
             if (GameOver) return;
-            int bill = Garage.Testing ? 0 : Mathf.Min(Wallet, Mathf.Clamp(Mathf.RoundToInt(Wallet * 0.03f / 50f) * 50, 100, 1500));
+            int bill = Mathf.Min(Wallet, Mathf.Clamp(Mathf.RoundToInt(Wallet * 0.03f / 50f) * 50, 100, 1500));
             if (bill > 0) Spend(bill);
             BankChain();
             police.Clear();
@@ -479,10 +490,11 @@ namespace Beamer.Game
                 if (item != Item.Energy && walker.Health > 0.99f) { Small("You are not hungry."); return; }
                 void Eaten()
                 {
+                    if (GameOver || Inventory.Bag[slot].Item != item) return; // the bag was changed
+                    Inventory.Remove(false, slot);
                     if (item == Item.Energy) { walker.Boost(40f); Small("Wide awake!"); } else walker.Heal(item == Item.Candy ? 0.2f : item == Item.Slice ? 0.4f : item == Item.Pizza ? 1f : 0.6f);
                     CarAudio.Tick(2);
                 }
-                Inventory.Remove(false, slot);
                 if (OnFoot) walker.Act(item, 1.5f, true, Vector3.zero, Eaten); else Eaten();
                 return;
             }
@@ -525,7 +537,7 @@ namespace Beamer.Game
             int worth = Inventory.Of(Inventory.Bag[slot].Item).Worth;
             if (Inventory.Bag[slot].Count <= 0 || worth <= 0) return;
             Inventory.Remove(false, slot);
-            if (!Garage.Testing) Earn(worth);
+            Earn(worth);
             CarAudio.Chime();
         }
 

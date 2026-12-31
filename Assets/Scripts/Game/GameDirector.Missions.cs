@@ -307,28 +307,14 @@ namespace Beamer.Game
 
         public bool Spend(int points)
         {
-            if (Garage.Testing) return true;
             if (points > Wallet) return false;
             Wallet -= points;
             PlayerPrefs.SetInt(WalletKey, Wallet);
             return true;
         }
 
-        public bool CanPay(int points) => Garage.Testing || Wallet >= points;
-        public string WalletText => Garage.Testing ? "UNLIMITED" : Wallet.ToString("N0");
-
-        /// <summary>Temporary (Ctrl+F): unlimited points and every blueprint, to try cars. Switching it off brings back what the player really owns.</summary>
-        public void ToggleTesting()
-        {
-            if (!GarageOpen) { CarAudio.Thunk(); return; }
-            bool borrowed = Garage.Borrowed != null;
-            CarSpec before = Garage.Car;
-            Garage.Test(!Garage.Testing);
-            if (!Garage.Testing) Inventory.Reload(); // what was in the bag before
-            if (!Garage.Testing || borrowed) FitCar(Garage.Car != before);
-            CarAudio.Chime();
-            ShowBanner(Garage.Testing ? "TEST MODE ON" : "TEST MODE OFF", Garage.Testing ? "Unlimited points, every blueprint. Nothing you buy is kept." : "Back to what you really own.", 3f, Say.Now);
-        }
+        public bool CanPay(int points) => Wallet >= points;
+        public string WalletText => Wallet.ToString("N0");
 
         /// <summary>The garage opens anywhere, except during an event.</summary>
         public bool GarageOpen => Current == Activity.None && !GameOver;

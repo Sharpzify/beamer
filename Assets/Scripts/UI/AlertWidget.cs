@@ -44,7 +44,7 @@ namespace Beamer.UI
         /// <summary>One blinding flash when the car goes up, cooling down from white to orange.</summary>
         private void UpdateBlastFlash()
         {
-            float left = director.GameOver ? Mathf.Clamp01(1f - (director.GameOverTime - 0.1f) / 1.1f) : 0f;
+            float left = director.GameOver && !director.Busted ? Mathf.Clamp01(1f - (director.GameOverTime - 0.1f) / 1.1f) : 0f;
             blastFlash.style.display = left > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if (left <= 0f) return;
             blastFlash.style.opacity = left * left;

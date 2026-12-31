@@ -102,7 +102,7 @@ namespace Beamer.Performance
                 pipeline.renderScale = Mathf.Max(Mathf.Min(MinimumScale, GameSettings.RenderScale), pipeline.renderScale - 0.1f);
                 pipeline.shadowDistance = Mathf.Max(Mathf.Min(35f, GameSettings.ShadowDistance), pipeline.shadowDistance - 15f);
             }
-            else if (fastTime > 12f && pipeline.renderScale < GameSettings.RenderScale - 0.01f)
+            else if (fastTime > 12f && (pipeline.renderScale < GameSettings.RenderScale - 0.01f || pipeline.shadowDistance < GameSettings.ShadowDistance - 0.5f))
             {
                 fastTime = 0f;
                 pipeline.renderScale = Mathf.Min(GameSettings.RenderScale, pipeline.renderScale + 0.1f);

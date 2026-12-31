@@ -36,8 +36,7 @@ namespace Beamer.UI
         private float refresh, mapRefresh, helpTime = 14f, bannerAge, lastBannerTime, starAge;
         private int drawnStars = -1;
         private bool paused, filling;
-        private Button pauseMenu, testButton;
-        private Label testTag;
+        private Button pauseMenu;
         private float fuelZoom = 1f, lastFuel = 1f;
         private VisualElement gas;
         private Label compassTurn;
@@ -81,8 +80,7 @@ namespace Beamer.UI
             pizzaFill = root.Q("pizza-fill");
             pizzaValue = root.Q<Label>("pizza-value");
             pauseMenu = root.Q<Button>("pause-menu");
-            testButton = root.Q<Button>("pause-test");
-            testButton.clicked += ToggleTesting;
+            root.Q<Button>("pause-github").clicked += Beamer.Core.GameUpdate.OpenPage;
             bannerStars = root.Q("banner-stars");
             bannerStars.generateVisualContent += DrawStars;
             pauseCard = root.Q("pause-card");
@@ -108,11 +106,7 @@ namespace Beamer.UI
             cluster = root.Q("hud-cluster");
             playHud = root.Query(className: "play-hud").ToList();
             FrostedGlass.Attach(root.Q(className: "garage-card"), 20f);
-            testTag = new Label("TEST MODE   Ctrl+F to leave") { pickingMode = PickingMode.Ignore };
-            testTag.AddToClassList("test-tag");
-            root.Add(testTag);
-            Show(testTag, false);
-            home = new HomeMenu(root, director, car, () => SetPaused(false), () => ShowGarage(true), () => driver.Show(), () => ShowSettings(true), Quit);
+            home = new HomeMenu(root, director, car, gameObject.AddComponent<Beamer.Core.GameUpdate>(), () => SetPaused(false), () => ShowGarage(true), () => driver.Show(), () => ShowSettings(true), Quit);
             driver = new DriverScreen(root, () => home.Refresh());
             FrostedGlass.Attach(root.Q(className: "driver-card"), 20f);
             SetPaused(true);
@@ -151,7 +145,6 @@ namespace Beamer.UI
             ShowSettings(false);
             Show(pause, value);
             pauseMenu.SetEnabled(director.Current == GameDirector.Activity.None);
-            testButton.SetEnabled(director.GarageOpen);
         }
 
         /// <summary>The big map stops the game, like the pause menu.</summary>
@@ -227,8 +220,6 @@ namespace Beamer.UI
             driver.Update(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
             garage.Update(Time.unscaledDeltaTime);
             worldMap.Bake();
-            if (Beamer.Input.DriveInput.TestPressed && !director.GameOver) ToggleTesting();
-            if (Beamer.Input.DriveInput.SpotPressed && !director.GameOver && !home.Open) director.NoteSpot();
             if (Beamer.Input.DriveInput.HelpPressed) helpTime = helpTime > 0f ? 0f : 60f;
             if (!home.Open) helpTime -= Time.unscaledDeltaTime;
 
@@ -290,21 +281,6 @@ namespace Beamer.UI
         }
 
         /// <summary>The fuel gauge jumps out when the tank has just become full.</summary>
-        /// <summary>Temporary: Ctrl+F or the button in the pause menu.</summary>
-        private void ToggleTesting()
-        {
-            director.ToggleTesting();
-            garage.Reload();
-            if (home.Open) home.Refresh();
-            if (worldMap.Open) worldMap.Show(true);
-            Show(testTag, Garage.Testing);
-            testButton.text = Garage.Testing ? "Test mode: on" : "Test mode: off";
-#if UNITY_EDITOR
-            // Ctrl+F is also "Find" in the editor, which takes the keyboard away from the game.
-            UnityEditor.EditorApplication.delayCall += () => UnityEditor.EditorApplication.ExecuteMenuItem("Window/General/Game");
-#endif
-        }
-
         private void UpdateFuelZoom(float dt)
         {
             float fuel = car.FuelFraction;

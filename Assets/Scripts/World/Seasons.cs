@@ -20,7 +20,7 @@ namespace Beamer.World
 
         public static void Apply(Season season)
         {
-            if (painted == null) Prepare();
+            if (CityKit.Palette != null && CityKit.Palette.GetTexture(BaseMap) != painted) Prepare(); // a new scene has new materials
             if (painted == null) return;
             Now = season;
             Color32[] cells = (Color32[])original.Clone();
