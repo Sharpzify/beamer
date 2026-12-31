@@ -34,7 +34,7 @@ namespace Beamer.Game
         {
             int points = stars == 1 ? 500 : stars == 2 ? 1500 : 4000;
             AddToChain("ESCAPED", points, true);
-            ShowBanner("YOU LOST THEM", FormatTime(seconds) + " on the run   +" + points.ToString("N0"), 3.2f, Say.Normal, "police", stars, null, CarAudio.Fanfare);
+            ShowBanner("YOU LOST THEM", FormatTime(seconds) + " on the run   +" + Mathf.RoundToInt(points * Pay).ToString("N0"), 3.2f, Say.Normal, "police", stars, null, CarAudio.Fanfare);
         }
 
         /// <summary>Something small: a few points and they let the player go.</summary>

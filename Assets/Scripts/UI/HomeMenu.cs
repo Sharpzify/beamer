@@ -22,6 +22,7 @@ namespace Beamer.UI
         private readonly Label mapName, mapLine, carName, carLine, wallet;
         private readonly Button start, update;
         private readonly Beamer.Core.GameUpdate updater;
+        private readonly UpdateScreen news;
         private string shownUpdate = "";
         private readonly Texture2D sunset;
         private readonly Action play;
@@ -61,10 +62,15 @@ namespace Beamer.UI
             update.name = "home-update";
             update.AddToClassList("home-update");
             wallet = Text(side, "", "home-wallet");
+            news = new UpdateScreen(screen, update, updater);
             screen.style.display = DisplayStyle.None;
         }
 
-        public void Dispose() => UnityEngine.Object.Destroy(sunset);
+        public void Dispose()
+        {
+            UnityEngine.Object.Destroy(sunset);
+            news.Dispose();
+        }
 
         private static VisualElement Box(VisualElement parent, string style)
         {
@@ -212,7 +218,7 @@ namespace Beamer.UI
 
         private void Begin()
         {
-            if (!Open || !start.enabledSelf) return;
+            if (!Open || !start.enabledSelf || news.Open) return;
             Town town = spots[spot].Town;
             if (town != null && !director.CityOpen(town))
             {
@@ -228,6 +234,7 @@ namespace Beamer.UI
 
         private void ShowUpdate()
         {
+            news.Update();
             string text = updater.Text;
             if (text == shownUpdate) return;
             update.text = shownUpdate = text;
@@ -242,7 +249,7 @@ namespace Beamer.UI
             ShowUpdate();
             settle -= dt;
             Time.timeScale = settle > 0f && !covered ? 1f : 0f;
-            if (!covered && Beamer.Input.DriveInput.ActionPressed) { Begin(); return; }
+            if (!covered && Beamer.Input.DriveInput.ActionPressed) { if (news.Open) { news.CloseNote(); return; } Begin(); return; }
             UnityEngine.Camera camera = UnityEngine.Camera.main;
             if (camera == null) return;
             spin += dt * 9f;

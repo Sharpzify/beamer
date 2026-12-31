@@ -31,7 +31,7 @@ namespace Beamer.Game
             float worth = spec.Name == "SWAT VAN" ? 6000f : spec.Name == "POLICE CAR" ? 3500f : spec.Kind == "C_Van" ? 1300f : spec.Kind == "C_Hatch" ? 700f : 900f;
             if (!PoliceKind(spec) && spec.Kind == Order) worth *= 2f;
             worth *= 1f + Mathf.Min(0.5f, PlayerPrefs.GetInt(SoldKey, 0) * 0.05f);
-            return Mathf.RoundToInt(worth * Mathf.Lerp(0.35f, 1f, health) / 10f) * 10;
+            return Mathf.RoundToInt(worth * Pay * Mathf.Lerp(0.35f, 1f, health) / 10f) * 10;
         }
 
         private void TellWorth(CarSpec spec, float health)

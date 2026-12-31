@@ -133,9 +133,9 @@ namespace Beamer.Game
             if (doubled) tip *= 2;
             tips += tip;
             stars += rating;
-            Score += rating * 150;
-            Earn(rating * 150);
-            Banked?.Invoke(rating * 150);
+            Score += rating * 50;
+            Earn(rating * 50);
+            Banked?.Invoke(rating * 50);
             car.AddNitro(0.1f + rating * 0.06f);
             CarAudio.Fanfare();
             string[] lines = rating >= 5 ? Praise : rating >= 3 ? Fine : Grumble;

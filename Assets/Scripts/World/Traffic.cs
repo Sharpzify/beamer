@@ -427,6 +427,8 @@ namespace Beamer.World
             body.angularDamping = 0.8f;
             crazy = manager.WantsCrazy(this);
             turning = cutIn = 0f;
+            KeepLane();
+            nextChange = Random.Range(8f, 100f);
             fadingOut = false;
             body.isKinematic = false;
             box.enabled = true;
@@ -646,7 +648,9 @@ namespace Beamer.World
             if (crazy && straight) DriveCrazy(from + way * Mathf.Max(0f, along), way, side, length - along, dt);
 
             // Aim at a point a little further along the plan, also around the corner, so the car stays in its lane and turns in gently.
-            float drift = straight ? avoid + (avoidTo == 0f ? yield : 0f) : 0f;
+            if (!straight) { if (signal != 0 || hop != 0f) { signal = 0; hop = hopTo = Mathf.MoveTowards(hop, 0f, 3f * dt); } }
+            else ChangeCityLane(way, side, length - along, dt);
+            float drift = hop + (straight ? avoid + (avoidTo == 0f ? yield : 0f) : 0f);
             float fast = cruise * Mood() * (crazy ? 1.2f : 1f);
             if (Wild01 > 0 && straight && avoidTo == 0f && (!junctionAhead || toJunction > 28f))
                 drift += Mathf.Sin(Time.time * 1.9f + cruise * 9f) * sway;
@@ -906,6 +910,8 @@ namespace Beamer.World
 
         private void StartAvoiding(float offset)
         {
+            avoid += hop; // from where it is now
+            KeepLane();
             avoidTo = offset;
             avoidLeft = gap + 11f;
             standing = false;
@@ -948,6 +954,7 @@ namespace Beamer.World
             junctionAhead = entered = obstacle = false;
             manager.Leave(this);
             stuckTime = blockedTime = avoid = avoidTo = 0f;
+            KeepLane();
             pushUntil = Time.time + 2f;
         }
 

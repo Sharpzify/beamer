@@ -26,7 +26,7 @@ namespace Beamer.Game
         }
 
         private const string MissionKey = "beamer.mission.";
-        private const int AgainReward = 1000;
+        private const int AgainReward = 330;
         private readonly List<Neighbor> neighbors = new List<Neighbor>();
         private Neighbor mission, visiting;
         private float missionCount, missionTalk, missionHealth;
@@ -93,7 +93,7 @@ namespace Beamer.Game
         {
             Neighbor neighbor = new Neighbor
             {
-                Id = id, Name = name, Stop = stopAt, Stand = stand, Look = look, Blueprint = blueprint, Goal = goal, Amount = amount, Seconds = seconds, Reward = reward, Talk = talk, Task = task, Rumor = rumor,
+                Id = id, Name = name, Stop = stopAt, Stand = stand, Look = look, Blueprint = blueprint, Goal = goal, Amount = amount, Seconds = seconds, Reward = Mathf.RoundToInt(reward * Pay / 10f) * 10, Talk = talk, Task = task, Rumor = rumor,
                 Way = way.Length > 0 ? way : null, Done = PlayerPrefs.GetInt(MissionKey + id, 0) == 1
             };
             neighbor.Person = Customer.Create(car.transform, transform);

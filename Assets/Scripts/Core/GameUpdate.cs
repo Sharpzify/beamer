@@ -18,7 +18,7 @@ namespace Beamer.Core
         public const string Package = "Beamer-Windows.zip";
         private const string Latest = "https://api.github.com/repos/Sharpzify/beamer/releases/latest";
 
-        public enum Step { Checking, UpToDate, Unknown, Available, Downloading, Unpacking, Failed }
+        public enum Step { Checking, UpToDate, Unknown, Available, Downloading, Unpacking, Restarting, Failed }
 
         [Serializable] private sealed class Release { public string tag_name; public Asset[] assets; }
         [Serializable] private sealed class Asset { public string name, browser_download_url, digest; }
@@ -39,14 +39,19 @@ namespace Beamer.Core
                     case Step.Checking: return "Looking for updates...";
                     case Step.UpToDate: return "v" + Application.version + "  Up to date";
                     case Step.Available: return "Update to v" + version;
-                    case Step.Downloading: return "Downloading " + Mathf.RoundToInt(Mathf.Clamp01(download != null ? download.downloadProgress : 0f) * 100f) + "%";
+                    case Step.Downloading: return "Downloading " + Mathf.RoundToInt(Progress * 100f) + "%";
                     case Step.Unpacking: return "Installing...";
+                    case Step.Restarting: return "Restarting...";
                     case Step.Failed: return "Update failed. Try again";
                     default: return "v" + Application.version;
                 }
             }
         }
 
+        /// <summary>The version that is being offered or installed.</summary>
+        public string Next => version;
+        public float Progress => Now == Step.Downloading ? Mathf.Clamp01(download != null ? download.downloadProgress : 0f) : 1f;
+        public bool Busy => Now == Step.Downloading || Now == Step.Unpacking || Now == Step.Restarting;
         public bool CanPress => Now == Step.Available || Now == Step.Failed;
 
         private void Start() => StartCoroutine(Check());
@@ -117,6 +122,8 @@ namespace Beamer.Core
             if (unpack.IsFaulted) { Debug.LogWarning("Update failed: " + unpack.Exception.GetBaseException().Message); Now = Step.Failed; yield break; }
             if (!Swap(home, work, fresh, data, game)) { Now = Step.Failed; yield break; }
             PlayerPrefs.Save();
+            Now = Step.Restarting;
+            yield return new WaitForSecondsRealtime(4f); // long enough to read that it comes back by itself
             Application.Quit();
         }
 

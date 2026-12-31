@@ -116,7 +116,7 @@ namespace Beamer.World
 
     public sealed partial class TrafficCar
     {
-        private struct Step3 { public Vector3 P; public int Enter, Leave; } // junction that starts or ends here, or -1
+        private struct Step3 { public Vector3 P; public int Enter, Leave, Turn; } // junction that starts or ends here, or -1, and which way it goes: -1 left, 1 right
 
         private readonly List<Step3> lane = new List<Step3>();
         private WildRoad road, planned;
@@ -187,6 +187,7 @@ namespace Beamer.World
             path.Clear();
             junctionAhead = entered = false;
             avoid = avoidTo = avoidLeft = stuckTime = blockedTime = recycleTimer = 0f;
+            KeepLane();
             body.useGravity = false; // it follows the road exactly, uphill and downhill
             PlanAhead();
         }
@@ -222,8 +223,7 @@ namespace Beamer.World
                 }
                 int node = plannedHeading > 0 ? planned.To : planned.From;
                 Vector3 start = LanePoint(planned, last, plannedHeading, laneOffset), ahead = planned.Along(last) * plannedHeading;
-                lane.Add(new Step3 { P = start, Enter = node, Leave = -1 });
-                if (node < 0) { planned = null; return; } // the edge of Beamer City
+                if (node < 0) { lane.Add(new Step3 { P = start, Enter = node, Leave = -1 }); planned = null; return; } // the edge of Beamer City
                 WildRoad next = null;
                 int seen = 0, way = 1;
                 foreach (WildRoad other in WorldMap.Roads)
@@ -237,6 +237,9 @@ namespace Beamer.World
                 laneOffset = PickLane(next);
                 int first = way > 0 ? clear : next.Points.Count - 1 - clear;
                 Vector3 to = LanePoint(next, first, way, laneOffset), onward = next.Along(first) * way, corner = (start + to) * 0.5f;
+                float swing = Vector3.SignedAngle(ahead, onward, Vector3.up);
+                int turn = next == planned || swing < -30f ? -1 : swing > 30f ? 1 : 0;
+                lane.Add(new Step3 { P = start, Enter = node, Leave = -1, Turn = turn });
                 // The corner is where both lanes would meet if they went straight on.
                 float cross = ahead.x * onward.z - ahead.z * onward.x;
                 if (next == planned) corner = (start + to) * 0.5f + ahead * 9f;
@@ -248,9 +251,9 @@ namespace Beamer.World
                 for (int i = 1; i < 5; i++)
                 {
                     float t = i / 5f;
-                    lane.Add(new Step3 { P = Vector3.Lerp(Vector3.Lerp(start, corner, t), Vector3.Lerp(corner, to, t), t), Enter = -1, Leave = -1 });
+                    lane.Add(new Step3 { P = Vector3.Lerp(Vector3.Lerp(start, corner, t), Vector3.Lerp(corner, to, t), t), Enter = -1, Leave = -1, Turn = turn });
                 }
-                lane.Add(new Step3 { P = to, Enter = -1, Leave = node });
+                lane.Add(new Step3 { P = to, Enter = -1, Leave = node, Turn = turn });
                 planned = next;
                 plannedHeading = way;
                 plannedIndex = first + way;
@@ -295,6 +298,11 @@ namespace Beamer.World
             if (avoidTo != 0f) { avoidLeft -= speed * dt; if (avoidLeft <= 0f) avoidTo = 0f; }
             avoid = Mathf.MoveTowards(avoid, avoidTo, SwingRate * dt);
             UpdateYield(way, dt);
+            Vector3 along = lane[0].P - from;
+            along.y = 0f;
+            Vector3 right = along.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, along.normalized) : side;
+            ChangeHighwayLane(right, dt);
+            wildTurn = 0;
 
             // Walk along the plan to the point to steer for, and look further on for bends and junctions.
             float aimAt = 4f + speed * 0.5f, walked = 0f, sight = 10f + speed * 1.6f, limit = Fast() * Mood() * (crazy ? 1.2f : 1f);
@@ -306,6 +314,7 @@ namespace Beamer.World
                 float length = piece.magnitude;
                 if (!aimed && walked + length >= aimAt) { aimed = true; aim = last + piece * ((aimAt - walked) / Mathf.Max(0.01f, length)); }
                 walked += length;
+                if (wildTurn == 0 && walked < 42f) wildTurn = lane[i].Turn;
                 if (lane[i].Enter >= 0 && !runsJunction)
                 {
                     float room = walked - 1f;
@@ -320,7 +329,7 @@ namespace Beamer.World
                 if (walked > sight && aimed) break;
                 last = lane[i].P;
             }
-            aim += side * (avoid + (avoidTo == 0f ? yield : 0f) + Mathf.Sin(Time.time * style.Beat + style.Phase) * style.Wander);
+            aim += right * hop + side * (avoid + (avoidTo == 0f ? yield : 0f) + Mathf.Sin(Time.time * style.Beat + style.Phase) * style.Wander);
             if (avoidTo != 0f || Mathf.Abs(avoid) > 0.6f) limit = Mathf.Min(limit, crazy ? 30f : 6f);
             if (yield > 0.3f) limit = Mathf.Min(limit, 8f);
             limit = ForSirens(KeepDistance(limit, dt));
@@ -385,6 +394,7 @@ namespace Beamer.World
             path.Enqueue(EntryPoint(nodeX, nodeZ, direction));
             junctionAhead = entered = obstacle = false;
             avoid = avoidTo = 0f;
+            KeepLane();
             speed = Mathf.Min(speed, cruise);
         }
 

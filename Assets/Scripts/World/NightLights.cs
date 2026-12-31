@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Beamer.World
 {
-    /// <summary>Lights after dark: the headlights of the player, pools below the street lamps, and lamps on every other car. Two draw calls.</summary>
+    /// <summary>Lights after dark: the headlights of the player, pools below the street lamps, and lamps on every other car. Two draw calls. And the blinkers, by day as well, in a third.</summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // emptied by hand in Initialize
     public sealed class NightLights : MonoBehaviour
     {
@@ -13,8 +13,9 @@ namespace Beamer.World
         private TrafficManager traffic;
         private Beamer.Vehicle.CubeCarController car;
         private Light beam;
-        private MeshRenderer pools, lamps;
-        private Mesh poolMesh, lampMesh;
+        private MeshRenderer pools, lamps, blinkers;
+        private Mesh poolMesh, lampMesh, blinkMesh;
+        private Material amber;
         private readonly Dictionary<SmashProp, int> poolOf = new Dictionary<SmashProp, int>();
         private Color[] poolColors;
         private const int Rim = 10;
@@ -41,6 +42,14 @@ namespace Beamer.World
             lampMesh = new Mesh { name = "Car Lights" };
             lampMesh.MarkDynamic();
             lamps = View("Car Lights", lampMesh);
+            blinkMesh = new Mesh { name = "Blinkers" };
+            blinkMesh.MarkDynamic();
+            blinkers = View("Blinkers", blinkMesh);
+            amber = new Material(CityKit.LoadMaterial("SignalYellow")) { name = "Blinker" };
+            amber.SetColor("_BaseColor", new Color(1f, 0.42f, 0.02f));
+            amber.EnableKeyword("_EMISSION");
+            amber.SetColor("_EmissionColor", new Color(1f, 0.3f, 0.01f) * 2.6f);
+            blinkers.sharedMaterial = amber;
             Beamer.Core.GameSettings.Changed += Refit;
             player.Fitted += Refit;
             Refit();
@@ -52,6 +61,8 @@ namespace Beamer.World
             if (car != null) car.Fitted -= Refit;
             Destroy(poolMesh);
             Destroy(lampMesh);
+            Destroy(blinkMesh);
+            Destroy(amber);
         }
 
         private void Refit()
@@ -113,6 +124,7 @@ namespace Beamer.World
             bool home = WorldMap.FromHome(car.Place.x, car.Place.z) < WorldMap.HomeHalf + 500f;
             pools.enabled = dark && home;
             lamps.enabled = dark;
+            DrawBlinkers();
             if (!dark) return;
             if (home && (Time.time > nextPools || Time.time < nextPools - 2f))
             {
@@ -128,6 +140,28 @@ namespace Beamer.World
         private readonly List<Vector3> v = new List<Vector3>();
         private readonly List<Color> c = new List<Color>();
         private readonly List<int> t = new List<int>();
+
+        private void DrawBlinkers()
+        {
+            v.Clear();
+            c.Clear();
+            t.Clear();
+            Vector3 eye = car.Place;
+            foreach (TrafficCar other in traffic.Cars)
+            {
+                int way = other.gameObject.activeSelf ? other.Blinker : 0;
+                if (way == 0 || !other.BlinkerLit || (other.transform.position - eye).sqrMagnitude > 130f * 130f) continue;
+                float end = other.HalfLength + 0.09f;
+                Lamp(other.transform, new Vector3(way * 0.74f, 0.66f, end), 0.17f, Color.white);
+                Lamp(other.transform, new Vector3(way * 0.74f, 0.8f, -end), 0.17f, Color.white);
+            }
+            blinkers.enabled = v.Count > 0;
+            if (v.Count == 0) return;
+            blinkMesh.Clear();
+            blinkMesh.SetVertices(v);
+            blinkMesh.SetTriangles(t, 0, false);
+            blinkMesh.bounds = new Bounds(eye, Vector3.one * 300f);
+        }
 
         private void DrawCars()
         {

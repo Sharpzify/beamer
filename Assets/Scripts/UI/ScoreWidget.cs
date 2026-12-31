@@ -141,7 +141,7 @@ namespace Beamer.UI
 
         private void UpdateChain(float dt)
         {
-            bool active = director.ChainPoints >= 5f;
+            bool active = director.ChainPoints >= 2f;
             chainOpacity = Mathf.MoveTowards(chainOpacity, active ? 1f : 0f, dt * (active ? 9f : 7f));
             chain.style.display = chainOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if (!active) { shownPoints = 0f; lastMultiplier = 1; }
@@ -174,7 +174,7 @@ namespace Beamer.UI
             pointPunch = Mathf.MoveTowards(pointPunch, 0f, dt * 4f);
             multiplierPunch = Mathf.MoveTowards(multiplierPunch, 0f, dt * 2.6f);
 
-            float size = 1f + Mathf.Clamp01(director.ChainPoints / 1500f) * 0.4f + pointPunch * pointPunch * 0.3f;
+            float size = 1f + Mathf.Clamp01(director.ChainPoints / 500f) * 0.4f + pointPunch * pointPunch * 0.3f;
             size = Mathf.Lerp(size, 0.9f, aside * 0.75f); // less room at the side
             float buzz = drifting ? 1f + car.DriftHeat * 2f : 0f; // trembles harder the longer the slide
             float t = Time.unscaledTime;

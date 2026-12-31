@@ -5,7 +5,7 @@ namespace Beamer.Game
     {
         private static readonly string[] Names =
             { "ROOKIE", "STREET RACER", "TROUBLEMAKER", "MENACE", "PUBLIC ENEMY", "CITY LEGEND", "UNSTOPPABLE" };
-        private static readonly int[] From = { 0, 2500, 7500, 15000, 30000, 60000, 120000 };
+        private static readonly int[] From = { 0, 800, 2500, 5000, 10000, 20000, 40000 };
 
         public static int IndexOf(int score)
         {

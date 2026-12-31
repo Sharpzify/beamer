@@ -17,7 +17,7 @@ namespace Beamer.EditorTools
     /// </summary>
     public sealed class BeamerRelease : EditorWindow
     {
-        private const string Repo = "Sharpzify/beamer", Folder = "Builds/Beamer", Zip = "Builds/" + GameUpdate.Package;
+        private const string Repo = "Sharpzify/beamer", Folder = "Builds/Beamer", Zip = "Builds/" + GameUpdate.Package, News = "Assets/Resources/UI/WhatsNew.txt";
         private string version, notes = "";
 
         [MenuItem("Beamer/Release New Version...")]
@@ -37,7 +37,7 @@ namespace Beamer.EditorTools
         {
             EditorGUILayout.LabelField("Last version made here", PlayerSettings.bundleVersion);
             version = EditorGUILayout.TextField("New version", version);
-            EditorGUILayout.LabelField("What is new");
+            EditorGUILayout.LabelField("What is new, one line each (players see it after the update)");
             notes = EditorGUILayout.TextArea(notes, GUILayout.Height(80f));
             EditorGUILayout.Space();
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling))
@@ -54,6 +54,8 @@ namespace Beamer.EditorTools
                 if (!Version.TryParse(version, out Version parsed) || parsed.Build < 0) throw new Exception("Write the version as three numbers, for example 0.2.0.");
                 if (publish && !Ready(parsed)) return;
                 PlayerSettings.bundleVersion = version;
+                File.WriteAllText(News, notes.Trim() + "\n"); // the note the game shows after the update
+                AssetDatabase.ImportAsset(News);
                 string size = Build();
                 if (publish) Publish();
                 EditorUtility.DisplayDialog(publish ? "Released" : "Built", publish ? "Version " + version + " is on GitHub. Other PCs offer it the next time the game starts." : "The game is in " + Folder + " (" + size + " zipped).", "OK");

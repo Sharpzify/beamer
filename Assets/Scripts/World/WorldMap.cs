@@ -365,9 +365,9 @@ namespace Beamer.World
         {
             Nodes.Clear(); Roads.Clear(); Towns.Clear(); Places.Clear(); Houses.Clear(); Signs.Clear(); Pumps.Clear(); Offices.Clear(); pads.Clear();
             samples.Clear(); buckets.Clear();
-            Towns.Add(new Town { Id = "mesa", Name = "DUSTY MESA", Line = "Hot roads, cold drinks", Biome = Biome.Desert, Centre = new Vector3(1420f, 0f, -120f), Radius = 270f, Level = 7f, Wall = 270f, NeedLevel = 2, Price = 3000 });
-            Towns.Add(new Town { Id = "bay", Name = "EVERGREEN BAY", Line = "Breathe in. Floor it.", Biome = Biome.Forest, Centre = new Vector3(-150f, 0f, 1450f), Radius = 285f, Level = 10f, Wall = 274f, NeedLevel = 4, Price = 8000 });
-            Towns.Add(new Town { Id = "peak", Name = "FROSTPEAK", Line = "Brake early. Pray often.", Biome = Biome.Snow, Centre = new Vector3(-1340f, 0f, -110f), Radius = 230f, Level = 62f, Wall = 196f, NeedLevel = 6, Price = 15000 });
+            Towns.Add(new Town { Id = "mesa", Name = "DUSTY MESA", Line = "Hot roads, cold drinks", Biome = Biome.Desert, Centre = new Vector3(1420f, 0f, -120f), Radius = 270f, Level = 7f, Wall = 270f, NeedLevel = 2, Price = 6000 });
+            Towns.Add(new Town { Id = "bay", Name = "EVERGREEN BAY", Line = "Breathe in. Floor it.", Biome = Biome.Forest, Centre = new Vector3(-150f, 0f, 1450f), Radius = 285f, Level = 10f, Wall = 274f, NeedLevel = 4, Price = 16000 });
+            Towns.Add(new Town { Id = "peak", Name = "FROSTPEAK", Line = "Brake early. Pray often.", Biome = Biome.Snow, Centre = new Vector3(-1340f, 0f, -110f), Radius = 230f, Level = 62f, Wall = 196f, NeedLevel = 6, Price = 30000 });
             lakeCentre = Towns[1].Centre;
             lakeLevel = Towns[1].Level;
             iceCentre = new Vector3(-1560f, 0f, 210f);

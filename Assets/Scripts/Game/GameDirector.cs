@@ -307,10 +307,14 @@ namespace Beamer.Game
             ShowBanner("STRIKE!", "All ten pins   +1,000", 2.4f, Say.Small);
         }
 
+        /// <summary>What a stunt is worth, compared to the numbers it is written down with. Nitro is not affected.</summary>
+        private const float Pay = 1f / 3f;
+
         private void AddToChain(string label, float points, bool newEvent)
         {
-            ChainPoints += points;
             car.ChargeNitro(Mathf.Min(0.3f, points / 2200f)); // everything that scores also fills the boost
+            points *= Pay;
+            ChainPoints += points;
             ChainLabel = label;
             ChainTime01 = 1f;
             if (!newEvent) return;
@@ -335,8 +339,8 @@ namespace Beamer.Game
             Score += banked;
             Banked?.Invoke(banked);
             Earn(banked);
-            car.ChargeNitro(Mathf.Min(0.4f, banked / 3000f));
-            if (banked >= 1000) CarAudio.Chime();
+            car.ChargeNitro(Mathf.Min(0.4f, banked / 1000f));
+            if (banked >= 330) CarAudio.Chime();
             if (Score > BestScore)
             {
                 BestScore = Score;
@@ -684,8 +688,8 @@ namespace Beamer.Game
                 bool record = best <= 0f || ActivityTime < best;
                 if (record) PlayerPrefs.SetFloat(BestRaceKey, ActivityTime);
                 int medal = ActivityTime < 62f ? 3 : ActivityTime < 78f ? 2 : ActivityTime < 100f ? 1 : 0;
-                if (won) { Score += 500; Earn(500); }
-                Award(medal, FormatTime(ActivityTime) + (record ? "  NEW BEST" : "  best " + FormatTime(best)) + (won ? "   beat Ace +500" : "   Ace was faster"), won ? "1ST PLACE" : "2ND PLACE");
+                if (won) { Score += 170; Earn(170); }
+                Award(medal, FormatTime(ActivityTime) + (record ? "  NEW BEST" : "  best " + FormatTime(best)) + (won ? "   beat Ace +170" : "   Ace was faster"), won ? "1ST PLACE" : "2ND PLACE");
                 if (medal > 0) GiveBlueprint("nitro", "", false);
             }
             else if (ended == Activity.Delivery) AwardTips();
@@ -711,15 +715,15 @@ namespace Beamer.Game
         private void Award(int medal, string detail, string place = "")
         {
             string[] names = { "FINISHED", "BRONZE!", "SILVER!", "GOLD!" };
-            Score += 1000 * medal;
-            Earn(1000 * medal);
+            Score += 330 * medal;
+            Earn(330 * medal);
             if (Score > BestScore)
             {
                 BestScore = Score;
                 PlayerPrefs.SetInt(BestScoreKey, BestScore);
             }
             car.AddNitro(1f);
-            ShowBanner(place.Length == 0 ? names[medal] : medal > 0 ? place + "  " + names[medal] : place, detail + (medal > 0 ? "   +" + 1000 * medal : ""), 5f, Say.Normal, "result");
+            ShowBanner(place.Length == 0 ? names[medal] : medal > 0 ? place + "  " + names[medal] : place, detail + (medal > 0 ? "   +" + 330 * medal : ""), 5f, Say.Normal, "result");
         }
 
         public static string FormatTime(float seconds)
