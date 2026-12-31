@@ -23,12 +23,12 @@ namespace Beamer.UI
         private readonly GameDirector director;
         private readonly Beamer.Vehicle.CubeCarController car;
         private readonly VisualElement root, chain, fill, feed, rankFill;
-        private readonly Label score, best, points, flat, multiplier, name, flyer, rank;
+        private readonly Label score, points, flat, multiplier, name, flyer, rank;
         private readonly List<Pop> pops = new List<Pop>();
         private float shownPoints, shownScore = -1f, chainOpacity, multiplierPunch, scorePunch, flyTime = FlySeconds;
-        private int lastMultiplier = 1, scoreHeld, lastPointText = -1, lastScoreText = -1, lastFlat = -1, lastBest = -1, lastSession = -1;
+        private int lastMultiplier = 1, scoreHeld, lastPointText = -1, lastScoreText = -1, lastFlat = -1, lastTitle = -1;
         private Vector2 flyFrom, flyTo;
-        private int lastRank = -1;
+        private int lastRank = -1, lastXp = -1;
         private float bankSize, rankPunch;
 
         public ScoreWidget(VisualElement panel, GameDirector game, Beamer.Vehicle.CubeCarController vehicle)
@@ -37,10 +37,9 @@ namespace Beamer.UI
             director = game;
             car = vehicle;
             score = panel.Q<Label>("score-value");
-            best = panel.Q<Label>("score-best");
             rank = panel.Q<Label>("score-rank");
             rankFill = panel.Q("score-fill");
-            // Slightly deeper on the left, full colour at the tip. The colour of the rank is laid over it.
+            // Slightly deeper on the left, full colour at the tip. The bar is the way to the next level; its colour is laid over it.
             shine = new Texture2D(32, 1, TextureFormat.RGBA32, false) { name = "Score Gradient", wrapMode = TextureWrapMode.Clamp };
             for (int i = 0; i < 32; i++) shine.SetPixel(i, 0, Color.Lerp(new Color(0.92f, 0.62f, 0.55f), Color.white, i / 31f));
             shine.Apply();
@@ -191,12 +190,14 @@ namespace Beamer.UI
 
             float target = director.Wallet - scoreHeld;
             if (shownScore < 0f) shownScore = target; // no counting up from zero when the game starts
-            shownScore = Mathf.Abs(target - shownScore) < 1f ? target : Mathf.Lerp(shownScore, target, 1f - Mathf.Exp(-7f * dt));
-            int rounded = Mathf.RoundToInt(shownScore);
+            shownScore = Mathf.Abs(target - shownScore) < Mathf.Max(1f, target * 0.000001f) ? target : Mathf.Lerp(shownScore, target, 1f - Mathf.Exp(-7f * dt));
+            int rounded = shownScore == target ? director.Wallet - scoreHeld : Mathf.RoundToInt(shownScore); // a float is not exact with many millions
             if (rounded != lastScoreText)
             {
                 lastScoreText = rounded;
                 score.text = rounded.ToString("N0");
+                score.style.fontSize = rounded >= 100000000 ? 44f : rounded >= 1000000 ? 56f : 72f; // millions stay clear of the messages
+                score.style.marginTop = rounded >= 100000000 ? -1f : rounded >= 1000000 ? -4f : -8f;
             }
             scorePunch = Mathf.MoveTowards(scorePunch, 0f, dt * 2.4f);
             score.style.scale = new Scale(Vector2.one * (1f + scorePunch * scorePunch * (0.2f + bankSize * 0.35f)));
@@ -204,28 +205,26 @@ namespace Beamer.UI
             score.style.translate = new Translate(Mathf.Sin(Time.unscaledTime * 67f) * shake, Mathf.Cos(Time.unscaledTime * 59f) * shake);
             UpdateRank(dt);
             score.style.color = Color.Lerp(new Color(0.98f, 0.99f, 1f), new Color(1f, 0.8f, 0.35f), scorePunch);
-            // Below it the points since the last start, and the record. Beating that is shown the whole time it is happening.
-            int session = director.Score;
-            bool record = session > 0 && session >= director.BestScore;
-            int shownBest = record ? -2 : director.BestScore;
-            if (shownBest == lastBest && session == lastSession) return;
-            lastBest = shownBest;
-            lastSession = session;
-            best.text = session.ToString("N0") + (record ? " \u2022 NEW BEST!" : " \u2022 BEST " + shownBest.ToString("N0"));
-            best.style.color = record ? new Color(1f, 0.8f, 0.36f) : new Color(0.89f, 0.92f, 0.95f);
         }
 
         private void UpdateRank(float dt)
         {
-            int now = ScoreRanks.IndexOf(director.Score);
-            if (now != lastRank)
+            // The level comes from exploring, the title from the points. They have nothing to do with each other.
+            int level = director.Level, title = director.Rank;
+            if (level != lastRank || title != lastTitle)
             {
-                if (now > lastRank && lastRank >= 0) rankPunch = 1f;
-                lastRank = now;
-                rank.text = "LV " + (now + 1) + " \u2022 " + ScoreRanks.Name(now);
-                rank.style.color = rankFill.style.unityBackgroundImageTintColor = Heat[Mathf.Min(now + 1, Heat.Length - 1)];
+                if (lastRank >= 0 && (level > lastRank || title > lastTitle)) rankPunch = 1f;
+                lastRank = level;
+                lastTitle = title;
+                rank.text = "LV " + (level + 1) + " \u2022 " + ScoreRanks.Name(title);
+                rank.style.color = rankFill.style.unityBackgroundImageTintColor = Heat[Mathf.Min(title / 2 + 1, Heat.Length - 1)];
             }
-            rankFill.style.width = Length.Percent(ScoreRanks.Progress(director.Score, now) * 100f);
+            if (director.Xp != lastXp)
+            {
+                lastXp = director.Xp;
+                float from = GameDirector.XpFor(level), to = GameDirector.XpFor(level + 1);
+                rankFill.style.width = Length.Percent(Mathf.Clamp01((lastXp - from) / (to - from)) * 100f);
+            }
             if (rankPunch <= 0f) return;
             rankPunch = Mathf.MoveTowards(rankPunch, 0f, dt * 1.4f);
             rank.style.scale = new Scale(Vector2.one * (1f + rankPunch * rankPunch * 0.6f));

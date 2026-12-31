@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Beamer.UI
 {
     /// <summary>
-    /// Everything around an update: the neon glow of its button, the screen while it loads, which also says that the game
+    /// Everything around an update: the neon glow of its button, the plain screen while it loads, which also says that the game
     /// restarts by itself, and a short note about what is new the first time the new version runs.
     /// </summary>
     public sealed class UpdateScreen
@@ -14,7 +14,7 @@ namespace Beamer.UI
         private const int Size = 96, Reach = 22; // the glow picture, and how far it shines beyond the button
 
         private readonly GameUpdate updater;
-        private readonly VisualElement sheet, bar, glow, barGlow;
+        private readonly VisualElement sheet, bar, glow;
         private readonly Label title, percent, text;
         private readonly Texture2D shine;
         private VisualElement note;
@@ -32,11 +32,9 @@ namespace Beamer.UI
 
             sheet = Box(menu, "update-sheet");
             VisualElement card = Box(sheet, "update-card");
-            Glow(card).style.opacity = 0.7f;
             title = Text(card, "", "update-title");
             percent = Text(card, "", "update-percent");
             VisualElement track = Box(card, "update-track");
-            barGlow = Glow(track);
             bar = Box(track, "update-bar");
             text = Text(card, "", "update-text");
             Text(card, "The game closes and starts again by itself.\nThis can take 30 seconds. Please wait!", "update-wait");
@@ -66,7 +64,6 @@ namespace Beamer.UI
                 text.text = shown == GameUpdate.Step.Downloading ? "Downloading" : shown == GameUpdate.Step.Unpacking ? "Installing" : "See you in a moment!";
             }
             if (!updater.Busy) return;
-            barGlow.style.opacity = Mathf.Lerp(0.5f, 1f, beat);
             int now = Mathf.RoundToInt(updater.Progress * 100f);
             if (now == shownPercent) return;
             shownPercent = now;
@@ -85,7 +82,6 @@ namespace Beamer.UI
             if (last.Length == 0 && !Beamer.Game.Profile.Made || news == null || news.text.Trim().Length == 0) return;
             note = Box(menu, "update-sheet");
             VisualElement card = Box(note, "update-card");
-            Glow(card).style.opacity = 0.7f;
             Text(card, "UPDATED TO V" + Application.version, "update-title");
             Text(card, "What is new", "update-text");
             foreach (string line in news.text.Split('\n'))

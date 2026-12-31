@@ -44,7 +44,6 @@
         <ui:Label name="score-rank" class="score-rank" text="LV 1" />
         <ui:Label name="score-value" class="score-value" text="0" />
         <ui:VisualElement class="score-track"><ui:VisualElement name="score-fill" class="score-fill" /></ui:VisualElement>
-        <ui:Label name="score-best" class="score-best" text="BEST 0" />
     </ui:VisualElement>
     <ui:VisualElement name="activity" class="activity play-hud" picking-mode="Ignore">
         <ui:Label name="activity-time" class="activity-time" text="0:00.0" />
@@ -135,7 +134,7 @@
             <ui:VisualElement name="settings-rows" class="settings-rows" />
             <ui:VisualElement name="settings-sure" class="settings-sure">
                 <ui:Label class="settings-sure-title" text="START OVER FROM ZERO?" />
-                <ui:Label class="settings-sure-text" text="This deletes your cars, upgrades, points, explorer level, blueprints, discoveries, open cities, best scores, your driver and all settings. It cannot be undone." />
+                <ui:Label class="settings-sure-text" text="This deletes your cars, upgrades, points, level, blueprints, discoveries, open cities, best scores, your driver and all settings. It cannot be undone." />
                 <ui:VisualElement class="settings-sure-buttons">
                     <ui:Button name="settings-keep" class="pause-button pause-button--main settings-keep" text="Keep my game" />
                     <ui:Button name="settings-erase" class="pause-button settings-erase" text="Delete everything" />

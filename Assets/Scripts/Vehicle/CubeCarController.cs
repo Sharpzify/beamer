@@ -486,9 +486,9 @@ namespace Beamer.Vehicle
                 if (was) NitroEnded?.Invoke(NitroStage);
                 NitroStage = 0;
                 nitroTime = 0f;
-                float paid = Mathf.Min(nitroOwed, 0.2f * dt);
+                float paid = Mathf.Min(nitroOwed, 0.2f * dt * Beamer.Game.LevelPerks.Nitro);
                 nitroOwed = NitroFraction >= 1f ? 0f : nitroOwed - paid;
-                NitroFraction = Mathf.Min(1f, NitroFraction + 0.025f * dt + paid);
+                NitroFraction = Mathf.Min(1f, NitroFraction + 0.025f * dt * Beamer.Game.LevelPerks.Nitro + paid);
                 return;
             }
             NitroFraction = Mathf.Max(0f, NitroFraction - dt / nitroSeconds);
@@ -715,7 +715,7 @@ namespace Beamer.Vehicle
         {
             if (EngineRunning)
                 FuelLiters = Mathf.Max(0f, FuelLiters
-                    - (idleFuelLitersPerSecond + load * fullThrottleFuelLitersPerSecond) * thirst * Beamer.Core.GameSettings.FuelScale * dt);
+                    - (idleFuelLitersPerSecond + load * fullThrottleFuelLitersPerSecond) * thirst * Beamer.Game.LevelPerks.Thirst * Beamer.Core.GameSettings.FuelScale * dt);
             float target = ambientTemperatureC + 64f + load * 14f + RpmNormalized * 6f + (1f - Health) * 14f
                            - Mathf.Min(speed * 0.4f, 18f) + (NitroActive ? 55f : 0f);
             if (!EngineRunning) target = ambientTemperatureC;

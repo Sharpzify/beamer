@@ -170,7 +170,7 @@ namespace Beamer.UI
             bool open = locked && director.LevelFor(place.Town) && director.CanPay(place.Town.Price);
             start.SetEnabled(open || owned && !locked);
             start.text = open ? "UNLOCK" : owned && !locked ? "START" : "LOCKED";
-            wallet.text = "Explorer level " + (director.Level + 1) + "     " + director.WalletText + " points";
+            wallet.text = "Level " + (director.Level + 1) + "  \u2022  " + director.Title + "     " + director.WalletText + " points";
         }
 
         private void ChangeMap(int by)

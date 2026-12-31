@@ -191,7 +191,7 @@ namespace Beamer.Vehicle
 
         private void LoseHealth(float amount)
         {
-            if (!car.Protected) car.Health = Mathf.Clamp01(car.Health - amount * Beamer.Core.GameSettings.DamageScale);
+            if (!car.Protected) car.Health = Mathf.Clamp01(car.Health - amount * Beamer.Game.LevelPerks.Damage * Beamer.Core.GameSettings.DamageScale);
         }
 
         /// <summary>Street furniture snaps off instead of stopping the car, so its damage is worked out from speed and weight.</summary>

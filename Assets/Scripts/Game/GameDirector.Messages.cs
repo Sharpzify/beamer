@@ -94,11 +94,11 @@ namespace Beamer.Game
             waiting.RemoveAt(0);
             if (next.Key == "rank" || next.Key == "level")
             {
-                // A new rank and a new explorer level share one message.
+                // A new title and a new level share one message.
                 int other = waiting.FindIndex(m => m.Key == (next.Key == "rank" ? "level" : "rank"));
                 if (other >= 0)
                 {
-                    next.Detail = next.Key == "rank" ? "New rank, and explorer level " + (Level + 1) + "!" : "And a new rank: " + ScoreRanks.Name(rank) + "!";
+                    next.Detail = next.Key == "rank" ? "And level " + (Level + 1) + ": " + waiting[other].Detail : next.Detail + "   New title: " + ScoreRanks.Name(rank);
                     waiting.RemoveAt(other);
                 }
             }

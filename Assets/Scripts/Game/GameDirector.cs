@@ -64,7 +64,9 @@ namespace Beamer.Game
         public Find BannerFind { get; private set; }
         /// <summary>All points ever banked. They are kept, so they can be spent one day.</summary>
         public int Wallet { get; private set; }
-        private const string WalletKey = "beamer.points";
+        /// <summary>The most points the player ever had at once.</summary>
+        public int Peak { get; private set; }
+        private const string WalletKey = "beamer.points", PeakKey = "beamer.peak";
         public int Flattened => blast.Flattened;
         public Activity Current { get; private set; }
         public float ActivityTime { get; private set; }
@@ -259,7 +261,6 @@ namespace Beamer.Game
             police.Clear();
             People.Clear();
             Score = 0;
-            rank = 0;
             ChainPoints = FlatPoints = 0f;
             chainEvents = 0;
             driftTime = driftIdle = airTime = pumpTime = 0f;
@@ -285,17 +286,19 @@ namespace Beamer.Game
         // ---- scoring ----
 
         private int rank, pins;
+        /// <summary>The title the player has, for ScoreRanks.</summary>
+        public int Rank => rank;
         private float pinTime;
 
         /// <summary>A new title is announced as soon as it is its turn.</summary>
         private void UpdateRank()
         {
-            int now = ScoreRanks.IndexOf(Score);
+            int now = ScoreRanks.IndexOf(Peak);
             if (now <= rank) return;
             rank = now;
             car.AddNitro(1f);
             int next = ScoreRanks.NextAt(now);
-            ShowBanner(ScoreRanks.Name(now) + "!", next > 0 ? "New rank! Next one at " + next.ToString("N0") : "The highest rank there is", 3f, Say.Normal, "rank", 0, null, CarAudio.Fanfare);
+            ShowBanner(ScoreRanks.Name(now) + "!", next > 0 ? "New title! Next one at " + next.ToString("N0") + " points" : "The highest title there is", 3f, Say.Normal, "rank", 0, null, CarAudio.Fanfare);
         }
 
         private void OnBarrel(Vector3 position)
@@ -350,7 +353,7 @@ namespace Beamer.Game
         private void BankChain()
         {
             if (ChainPoints + FlatPoints <= 0f) return;
-            int banked = Mathf.RoundToInt(ChainPoints * Multiplier + FlatPoints);
+            int banked = Mathf.RoundToInt(ChainPoints * Multiplier * LevelPerks.Tricks + FlatPoints);
             Score += banked;
             Banked?.Invoke(banked);
             Earn(banked);

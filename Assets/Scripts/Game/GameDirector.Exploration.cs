@@ -14,7 +14,6 @@ namespace Beamer.Game
     {
         private const string XpKey = "beamer.xp", FoundKey = "beamer.found.", TrapKey = "beamer.trap.", SeenKey = "beamer.seen";
         private const float ChestSense = 75f, StreakSeconds = 240f;
-        private static readonly string[] Titles = { "TOURIST", "SUNDAY DRIVER", "ROAD TRIPPER", "WANDERER", "TRAILBLAZER", "PATHFINDER", "ROAD LEGEND" };
 
         /// <summary>One square of the fog on the world map.</summary>
         public const float SeenCell = 120f;
@@ -38,7 +37,7 @@ namespace Beamer.Game
         public static int XpFor(int level) => level <= 0 ? 0 : Mathf.RoundToInt(350f * level + 175f * level * (level - 1));
         public static int LevelOf(int xp) { int level = 0; while (xp >= XpFor(level + 1)) level++; return level; }
         public int Level => LevelOf(Xp);
-        public string Title => Titles[Mathf.Min(Level / 2, Titles.Length - 1)];
+        public string Title => ScoreRanks.Name(rank);
         public bool Found(Place place) => found.TryGetValue(place.Id, out bool value) && value;
         /// <summary>A hidden chest is somewhere around here.</summary>
         public bool ChestNear { get; private set; }
@@ -85,6 +84,7 @@ namespace Beamer.Game
         {
             Xp = PlayerPrefs.GetInt(XpKey, 0);
             shownLevel = Level;
+            LevelPerks.Level = Level + 1;
             foreach (Place place in WorldMap.Places) if (place.Kind != PlaceKind.SpeedTrap) found[place.Id] = PlayerPrefs.GetInt(FoundKey + place.Id, 0) == 1;
             string saved = PlayerPrefs.GetString(SeenKey, "");
             for (int i = 0; i < seen.Length && i / 4 < saved.Length; i++) seen[i] = (Convert.ToInt32(saved[i / 4].ToString(), 16) >> (i % 4) & 1) == 1;
@@ -95,6 +95,8 @@ namespace Beamer.Game
             SeenVersion++;
 
             Wallet = PlayerPrefs.GetInt(WalletKey, 0);
+            Peak = Mathf.Max(Wallet, PlayerPrefs.GetInt(PeakKey, 0));
+            rank = ScoreRanks.IndexOf(Peak);
             for (int i = 1; i <= 3; i++) found["land" + i] = PlayerPrefs.GetInt(FoundKey + "land" + i, 0) == 1;
         }
 
@@ -143,9 +145,21 @@ namespace Beamer.Game
 
             if (Level > shownLevel)
             {
-                shownLevel = Level;
+                int gift = 0;
+                string gain = "";
+                while (shownLevel < Level)
+                {
+                    shownLevel++;
+                    gift += LevelPerks.Gift(shownLevel + 1);
+                    string more = LevelPerks.Gain(shownLevel + 1);
+                    if (more.Length > 0) gain += ", " + more;
+                }
+                LevelPerks.Level = Level + 1;
+                SaveExploration(); // the level and its points belong together
+                Earn(gift);
+                Banked?.Invoke(gift);
                 car.AddNitro(1f);
-                ShowBanner("EXPLORER LEVEL " + (Level + 1), Title + "   nitro refilled", 3f, Say.Normal, "level", 0, null, CarAudio.Fanfare);
+                ShowBanner("LEVEL " + (Level + 1), "+" + gift.ToString("N0") + " points" + gain, 4f, Say.Normal, "level", 0, null, CarAudio.Fanfare);
             }
             exploreSave += dt;
             if (exploreSave < 5f) return;

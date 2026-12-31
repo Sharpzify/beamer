@@ -75,7 +75,7 @@ namespace Beamer.UI
                 title.style.fontSize = title.text.Length > 16 ? 62f : 84f;
                 line.text = Pick(Lines, ref lastLine);
                 bool best = director.Score > 0 && director.Score >= director.BestScore;
-                rank.text = "RANK: " + ScoreRanks.Name(ScoreRanks.IndexOf(director.Score)) + (best ? "  /  NEW BEST!" : "  /  BEST " + director.BestScore.ToString("N0"));
+                rank.text = director.Title + (best ? "  /  NEW BEST!" : "  /  BEST " + director.BestScore.ToString("N0"));
                 counted = false;
                 screen.style.display = DisplayStyle.Flex;
             }

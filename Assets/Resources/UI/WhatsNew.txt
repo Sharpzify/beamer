@@ -1,5 +1,4 @@
-A tow truck picks you up when you run out of gas
-Your total points are on the top right now
-Hold R or E for 3 seconds, no more accidents
-Highway numbers on the map, and real tickets
-A strike gives 1,000 points
+Clean update menu without the glow
+New titles for your total points, up to 100 million
+Every level pays points and gives a bonus for good
+The police are tough now (change it in the settings)

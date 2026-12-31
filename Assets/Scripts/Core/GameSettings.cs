@@ -126,7 +126,7 @@ namespace Beamer.Core
             DayLength = new Setting("day", "A day lasts", 1, "12 minutes", "24 minutes", "48 minutes");
             SkyWeather = new Setting("sky", "Weather", 0, "Changes", "Clear", "Cloudy", "Rain", "Storm");
             Clouds = new Setting("clouds", "Clouds", 1, "Off", "On");
-            Police = new Setting("police", "Police", 2, "Off", "Relaxed", "Normal", "Tough");
+            Police = new Setting("police", "Police", 3, "Off", "Relaxed", "Normal", "Tough");
             Driver = new Setting("driver", "Driver in the car", 1, "Hidden", "Visible");
 
             MasterVolume = new Setting("volume", "Master volume", 10, Percents());

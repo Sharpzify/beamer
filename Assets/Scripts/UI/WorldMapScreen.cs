@@ -389,11 +389,13 @@ namespace Beamer.UI
             side.Clear();
             int level = director.Level, from = GameDirector.XpFor(level), to = GameDirector.XpFor(level + 1);
             VisualElement head = Box(side, "world-tile");
-            Text(head, "EXPLORER LEVEL " + (level + 1), "world-level");
+            Text(head, "LEVEL " + (level + 1), "world-level");
             Text(head, director.Title, "world-title");
             Bar(head, (director.Xp - from) / (float)(to - from), Gold, "world-track");
             Text(head, director.Xp.ToString("N0") + " / " + to.ToString("N0") + " XP", "world-small");
-            Text(head, director.WalletText + " points to spend (G)", "world-small");
+            string bonus = LevelPerks.Summary(level + 1), gain = LevelPerks.Gain(level + 2);
+            if (bonus.Length > 0) Text(head, "Bonuses: " + bonus, "world-tip");
+            Text(head, "Next: +" + LevelPerks.Gift(level + 2).ToString("N0") + " points" + (gain.Length > 0 ? ", " + gain : ""), "world-tip");
 
             VisualElement finds = Box(side, "world-tile");
             Progress(finds, "Cities", PlaceKind.City, Color.white);
@@ -567,7 +569,7 @@ namespace Beamer.UI
             float goal = Fraction(out _);
             shown = Mathf.Lerp(shown, goal, 1f - Mathf.Exp(-5f * dt));
             if (goal - shown < 0.004f) shown = goal;
-            level.text = "EXPLORER " + (Mathf.FloorToInt(shown) + 1);
+            level.text = "LEVEL " + (Mathf.FloorToInt(shown) + 1);
             fill.style.width = Length.Percent(100f * (shown - Mathf.Floor(shown)));
             box.style.opacity = Mathf.Clamp01(time / 0.5f);
             gain.style.scale = new Scale(Vector2.one * (1f + 0.35f * Mathf.Clamp01((time - 2.8f) / 0.2f)));

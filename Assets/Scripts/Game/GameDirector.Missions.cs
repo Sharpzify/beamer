@@ -301,8 +301,11 @@ namespace Beamer.Game
         /// <summary>Adds to the points that can be spent.</summary>
         private void Earn(int points)
         {
-            Wallet += points;
+            Wallet = (int)Math.Min(int.MaxValue, (long)Wallet + points);
             PlayerPrefs.SetInt(WalletKey, Wallet);
+            if (Wallet <= Peak) return;
+            Peak = Wallet;
+            PlayerPrefs.SetInt(PeakKey, Peak);
         }
 
         public bool Spend(int points)
