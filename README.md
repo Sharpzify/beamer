@@ -29,7 +29,7 @@ There are also other cities far away. One is in the desert, one is by the water 
 
 It only works on Windows. Windows might say it does not know this app. That is because I am not a big company. If you are ok with that, click "More info" and then "Run anyway".
 
-If there is a new version, the game shows a yellow button in the main menu. Click it and the game updates itself. You keep your save.
+If there is a new version, the game shows a neon button in the main menu. Click it and the game updates itself. You keep your save.
 
 ## Controls
 
