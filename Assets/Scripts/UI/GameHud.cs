@@ -24,6 +24,8 @@ namespace Beamer.UI
         private AlertWidget alerts;
         private GameOverScreen gameOver;
         private WantedWidget wanted;
+        private HoldWidget hold;
+        private TicketWidget ticket;
         private BustedScreen busted;
         private HomeMenu home;
         private DriverScreen driver;
@@ -38,7 +40,7 @@ namespace Beamer.UI
         private bool paused, filling;
         private Button pauseMenu;
         private float fuelZoom = 1f, lastFuel = 1f;
-        private VisualElement gas;
+        private VisualElement gas, bottom;
         private Label compassTurn;
         private System.Collections.Generic.List<VisualElement> playHud;
         private bool hudHidden;
@@ -63,10 +65,13 @@ namespace Beamer.UI
             map = new MapWidget(root, director, car);
             alerts = new AlertWidget(root, director, car);
             wanted = new WantedWidget(root, director);
+            hold = new HoldWidget(root, director);
+            ticket = new TicketWidget(root, director);
             gameOver = new GameOverScreen(root, director, Quit);
             busted = new BustedScreen(root, director, Quit);
             settings = new SettingsMenu(root, () => ShowSettings(false));
             prompt = root.Q<Label>("prompt");
+            bottom = prompt.parent;
             gas = root.Q("gas-widget");
             bannerBox = root.Q("banner");
             banner = root.Q<Label>("banner-title");
@@ -126,6 +131,7 @@ namespace Beamer.UI
             home?.Dispose();
             driver?.Dispose();
             busted?.Dispose();
+            ticket?.Dispose();
             explorer?.Dispose();
         }
 
@@ -227,7 +233,7 @@ namespace Beamer.UI
             {
                 float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
                 scoreWidget.Update(dt);
-                healthWidget.Update(Mathf.Clamp01(director.Vitality), car.Protected && !director.OnFoot, dt);
+                healthWidget.Update(Mathf.Clamp01(director.Vitality), car.Protected && !director.OnFoot, director.OnFoot, dt);
                 quick.Update(director.OnFoot && !director.GameOver, director.Gun);
                 foot.Update();
                 cluster.style.display = director.OnFoot ? DisplayStyle.None : DisplayStyle.Flex;
@@ -236,6 +242,8 @@ namespace Beamer.UI
                 chest.Update(dt);
                 discovery.Update(dt);
                 wanted.Update(dt);
+                hold.Update(dt);
+                ticket.Update(dt);
                 gameOver.Update(dt);
                 busted.Update(dt);
                 UpdateFuelZoom(dt);
@@ -260,6 +268,7 @@ namespace Beamer.UI
             refresh = 0f;
             Show(help, helpTime > 0f && !paused && !director.GameOver);
             Show(prompt, director.Prompt.Length > 0);
+            bottom.style.bottom = scoreWidget.Counting ? 206f : 128f; // the points are counted right above the health bar
             prompt.text = director.Prompt;
 
             Show(activity, director.Current != GameDirector.Activity.None);

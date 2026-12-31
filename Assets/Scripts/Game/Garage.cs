@@ -97,11 +97,11 @@ namespace Beamer.Game
         /// <summary>Id, name, and a hint where to look. The director adds the direction.</summary>
         public static readonly (string Id, string Name, string Hint)[] Blueprints =
         {
-            ("engine", "ENGINE", "a mechanic off the Mesa Highway"), ("tank", "FUEL TANK", "a dry gas stop off the Sunrise Highway"), ("suspension", "SUSPENSION", "Fay, near the ramps in Beamer City"),
-            ("tyres", "TYRES", "a hill of tyres off the Sunrise Highway"), ("nitro", "NITRO", "win any medal in the street race"), ("armor", "ARMOR", "win any medal in Smash Rush"),
-            ("map", "MAPS", "an old cabin off the Evergreen Highway"), ("coupe", "COUPE BODY", "win any medal with the pizza job"),
-            ("coupe2", "COUPE GEARBOX", "a chest at an empty house off the Avalanche Highway"), ("coupe3", "COUPE WHEELS", "a chest at an empty house off the Timberline Highway"),
-            ("titan1", "TITAN FRAME", "a yard full of junk on Frostpeak Pass"), ("titan2", "TITAN WHEELS", "a lonely house off the Timberline Highway"),
+            ("engine", "ENGINE", "a mechanic off the Mesa Highway (55)"), ("tank", "FUEL TANK", "a dry gas stop off the Sunrise Highway (10)"), ("suspension", "SUSPENSION", "Fay, near the ramps in Beamer City"),
+            ("tyres", "TYRES", "a hill of tyres off the Sunrise Highway (10)"), ("nitro", "NITRO", "win any medal in the street race"), ("armor", "ARMOR", "win any medal in Smash Rush"),
+            ("map", "MAPS", "an old cabin off the Evergreen Highway (12)"), ("coupe", "COUPE BODY", "win any medal with the pizza job"),
+            ("coupe2", "COUPE GEARBOX", "a chest at an empty house off the Avalanche Highway (88)"), ("coupe3", "COUPE WHEELS", "a chest at an empty house off the Timberline Highway (21)"),
+            ("titan1", "TITAN FRAME", "a yard full of junk on Frostpeak Pass (90)"), ("titan2", "TITAN WHEELS", "a lonely house off the Timberline Highway (21)"),
             ("titan3", "TITAN ENGINE", "a bee farm in the northern woods"), ("titan4", "TITAN AXLES", "a hut up the track from the ice lake")
         };
 

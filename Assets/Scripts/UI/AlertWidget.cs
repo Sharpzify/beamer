@@ -51,9 +51,14 @@ namespace Beamer.UI
             blastFlash.style.backgroundColor = Color.Lerp(new Color(1f, 0.45f, 0.12f), new Color(1f, 0.98f, 0.9f), left);
         }
 
+        private bool wasOnFoot;
+
         private void UpdateEdges(float dt)
         {
-            float health = Mathf.Clamp01(director.Vitality), lost = lastHealth - health;
+            float health = Mathf.Clamp01(director.Vitality);
+            // Getting in or out changes whose health this is. That is not a hit.
+            if (director.OnFoot != wasOnFoot) { wasOnFoot = director.OnFoot; lastHealth = health; flash = 0f; }
+            float lost = lastHealth - health;
             if (lost > 0.004f)
             {
                 flash = Mathf.Clamp01(Mathf.Max(flash, 0.3f * Mathf.Clamp01(lost / 0.03f) + lost * 3f));

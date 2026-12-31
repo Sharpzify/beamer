@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace Beamer.UI
 {
-    /// <summary>Three stars in the top left corner while the police are after the player, and how long to stay hidden.</summary>
+    /// <summary>Three stars in the top left corner while the police are after the player. While hidden they run out like a clock.</summary>
     public sealed class WantedWidget
     {
         private readonly GameDirector director;
@@ -28,6 +28,7 @@ namespace Beamer.UI
             {
                 each[i] = new VisualElement { pickingMode = PickingMode.Ignore };
                 each[i].AddToClassList("wanted-star");
+                each[i].generateVisualContent += DrawClock;
                 stars.Add(each[i]);
             }
             box.Add(stars);
@@ -55,23 +56,54 @@ namespace Beamer.UI
             if (show <= 0f) return;
             pop = Mathf.MoveTowards(pop, 0f, dt * 2.5f);
             box.style.opacity = show;
-            // They blink while nobody can see the player.
-            bool dim = police.HideLeft > 0f && Mathf.Repeat(Time.time * 2f, 1f) < 0.5f;
+            // While nobody can see the player, the gold drains out of them around the clock.
+            bool clock = police.HideLeft > 0f;
+            left = clock ? police.HideShare : 0f;
             for (int i = 0; i < each.Length; i++)
             {
-                int look = i >= last ? 0 : dim ? 1 : 2;
+                int look = i >= last ? 0 : clock ? 1 : 2;
                 if (shown[i] != look)
                 {
                     shown[i] = look;
-                    each[i].style.backgroundImage = look == 0 ? StarArt.Empty : StarArt.Lit;
-                    each[i].style.opacity = look == 1 ? 0.6f : 1f;
+                    each[i].style.backgroundImage = look == 2 ? StarArt.Lit : StarArt.Empty;
+                    each[i].MarkDirtyRepaint();
                 }
+                else if (look == 1) each[i].MarkDirtyRepaint();
                 each[i].style.scale = new Scale(Vector2.one * (i >= fresh && i < last ? 1f + pop * pop * 0.6f : 1f)); // the new one jumps
             }
-            bool caught = police.Arrest > 0.02f, hiding = police.HideLeft > 0f;
-            text.text = caught ? director.OnFoot ? "BUSTED?  RUN!" : "BUSTED?  DRIVE!" : hiding ? "HIDE  " + Mathf.CeilToInt(police.HideLeft) : "";
+            bool caught = police.Arrest > 0.02f;
+            text.text = caught ? director.OnFoot ? "BUSTED?  RUN!" : "BUSTED?  DRIVE!" : "";
             track.style.display = caught ? DisplayStyle.Flex : DisplayStyle.None;
             fill.style.width = Length.Percent(police.Arrest * 100f);
+        }
+
+        private float left;
+
+        /// <summary>What is left of the time, as a slice of the star, and a hand at its edge.</summary>
+        private void DrawClock(MeshGenerationContext context)
+        {
+            int index = System.Array.IndexOf(each, context.visualElement);
+            if (index < 0 || shown[index] != 1) return;
+            Vector2 size = context.visualElement.contentRect.size, middle = StarArt.Middle(size);
+            if (!(size.x > 1f)) return;
+            // Clockwise from the top: what has gone by is dark, the rest is gold.
+            float from = (1f - left) * 360f;
+            Painter2D p = context.painter2D;
+            p.fillColor = new Color(1f, 0.8f, 0.38f);
+            p.BeginPath();
+            p.MoveTo(middle);
+            p.LineTo(StarArt.Rim(size, from));
+            for (float a = Mathf.Floor(from / 4f) * 4f + 4f; a < 360f; a += 4f) p.LineTo(StarArt.Rim(size, a));
+            p.LineTo(StarArt.Rim(size, 360f));
+            p.ClosePath();
+            p.Fill();
+            p.strokeColor = Color.white;
+            p.lineWidth = 2f;
+            p.lineCap = LineCap.Round;
+            p.BeginPath();
+            p.MoveTo(middle);
+            p.LineTo(Vector2.Lerp(middle, StarArt.Rim(size, from), 0.92f));
+            p.Stroke();
         }
     }
 }

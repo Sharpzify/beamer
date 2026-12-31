@@ -33,6 +33,13 @@ namespace Beamer.Game
             car.Moved += OnCarMoved;
         }
 
+        /// <summary>Not behind the wall of a city that is still locked.</summary>
+        public bool Reachable(Vector3 p)
+        {
+            foreach (CityWall wall in walls) if (FromWall(wall, p) < 0f && FromWall(wall, car.Place) > 0f && Blocked(wall)) return false;
+            return true;
+        }
+
         private float FromWall(CityWall wall, Vector3 p) => new Vector2(p.x - wall.Town.Centre.x, p.z - wall.Town.Centre.z).magnitude - wall.Radius;
 
         /// <summary>Pays for a city. False when it is too early or too expensive.</summary>

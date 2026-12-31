@@ -232,8 +232,8 @@
 .top-stack { position: absolute; left: 0; right: 0; top: 26px; align-items: center; }
 .bottom-stack { position: absolute; left: 0; right: 0; bottom: 128px; align-items: center; }
 
-.activity { flex-direction: row; align-items: center; padding: 8px 18px; margin-bottom: 10px; background-color: rgba(10, 15, 23, 0.72); border-radius: 10px; }
-.activity-card { align-items: center; }
+/* Below the score, out of the way of the road ahead. */
+.activity { position: absolute; right: 40px; top: 164px; align-items: flex-end; padding: 7px 14px; background-color: rgba(10, 15, 23, 0.72); border-radius: 10px; }
 .compass { width: 84px; height: 84px; margin-bottom: 26px; align-items: center; }
 .compass-turn { position: absolute; top: 85px; margin: 0; padding: 0; font-size: 15px; color: rgb(250, 252, 255); -unity-font-style: bold; -unity-text-align: middle-center; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.95); }
 .activity-time { font-size: 28px; margin: 0; padding: 0; color: rgb(250, 252, 255); -unity-font-style: bold; }
@@ -249,14 +249,15 @@
 .banner-title { font-size: 46px; margin: 0; padding: 0; color: rgb(255, 205, 92); -unity-font-style: bold; text-shadow: 2px 3px 5px rgba(4, 8, 14, 0.85); }
 .banner-detail { max-width: 640px; white-space: normal; -unity-text-align: middle-center; font-size: 16px; margin: 4px 0 0 0; padding: 5px 14px; color: rgb(244, 248, 252); background-color: rgba(10, 15, 23, 0.72); border-radius: 8px; }
 
-/* The trick counter moves over below the score while a message is up; ScoreWidget places it. */
-.chain-box { position: absolute; width: 230px; left: 485px; top: 40px; transform-origin: center top; }
-.chain { align-items: center; }
-.chain-label { font-size: 17px; margin: 0; padding: 0; color: rgb(250, 252, 255); -unity-font-style: bold; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.9); }
-.chain-row { flex-direction: row; align-items: center; justify-content: center; height: 54px; }
-.chain-points { font-size: 44px; margin: 0; padding: 0; color: rgb(255, 255, 255); -unity-font-style: bold; -unity-text-align: middle-center; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.9); }
-.chain-multiplier { font-size: 19px; margin: 0 0 0 26px; padding: 2px 9px; color: rgb(24, 18, 10); border-radius: 8px; -unity-font-style: bold; -unity-text-align: middle-center; }
-.chain-feed { align-items: center; margin-top: 8px; }
+/* The trick counter sits right above the health bar. Everything in it grows upwards and the number stays where it is. */
+.chain-box { position: absolute; width: 340px; left: 50%; margin-left: -170px; bottom: 72px; align-items: center; }
+.chain { width: 340px; align-items: center; }
+.chain-label { font-size: 15px; margin: 0; padding: 0; color: rgb(250, 252, 255); -unity-font-style: bold; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.9); }
+.chain-row { flex-direction: row; align-items: center; justify-content: center; width: 340px; height: 40px; }
+.chain-flat { position: absolute; right: 236px; top: 10px; font-size: 17px; margin: 0; padding: 0; color: rgb(226, 234, 243); -unity-font-style: bold; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.9); }
+.chain-points { font-size: 38px; margin: 0; padding: 0; color: rgb(255, 255, 255); -unity-font-style: bold; -unity-text-align: middle-center; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.9); }
+.chain-multiplier { position: absolute; left: 242px; top: 7px; font-size: 18px; margin: 0; padding: 2px 9px; color: rgb(24, 18, 10); border-radius: 8px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.chain-feed { align-items: center; margin-bottom: 1px; }
 .chain-pop { font-size: 16px; margin: 0 0 1px 0; padding: 0; color: rgb(250, 252, 255); -unity-font-style: bold; text-shadow: 1px 2px 3px rgba(4, 8, 14, 0.9); }
 .score-flyer { position: absolute; width: 300px; height: 70px; margin: 0; padding: 0; font-size: 54px; -unity-font-style: bold; -unity-text-align: middle-center; text-shadow: 1px 2px 4px rgba(4, 8, 14, 0.9); }
 .chain-track { width: 190px; height: 6px; margin-top: 3px; background-color: rgba(10, 15, 23, 0.6); border-radius: 3px; overflow: hidden; }
@@ -431,7 +432,7 @@
 .ammo-most { margin: 0 0 6px 6px; padding: 0; font-size: 17px; color: rgb(200, 210, 222); -unity-font-style: bold; text-shadow: 1px 1px 3px rgba(4, 8, 14, 0.9); }
 .crosshair { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin-left: -40px; margin-top: -40px; }
 .curtain { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(6, 8, 12); }
-.service { position: absolute; right: 40px; top: 170px; flex-direction: row; align-items: center; padding: 6px 12px; background-color: rgba(10, 15, 23, 0.6); border-radius: 9px; }
+.service { position: absolute; right: 40px; top: 164px; flex-direction: row; align-items: center; padding: 6px 12px; background-color: rgba(10, 15, 23, 0.6); border-radius: 9px; }
 .service-text { margin: 0; padding: 0; font-size: 15px; color: rgb(255, 172, 84); -unity-font-style: bold; letter-spacing: 1px; }
 .quick-count { position: absolute; right: 5px; bottom: 2px; margin: 0; padding: 0; font-size: 12px; color: rgb(250, 252, 255); -unity-font-style: bold; text-shadow: 1px 1px 2px rgba(4, 8, 14, 0.95); }
 .garage-buy { width: 104px; height: 38px; margin: 0; padding: 0; font-size: 15px; background-color: rgb(44, 56, 74); border-width: 0; border-radius: 8px; -unity-font-style: bold; }
@@ -520,3 +521,27 @@
 .busted-charges { flex-grow: 1; }
 .busted-charge { margin: 3px 0; padding: 0; font-size: 17px; color: rgb(232, 238, 245); }
 .busted-fine { margin: 8px 0 0 0; padding: 0; font-size: 20px; color: rgb(255, 205, 92); -unity-font-style: bold; }
+
+/* Held keys: a line around the screen. */
+.hold { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; }
+
+/* A ticket is a piece of paper that somebody slaps on the windscreen. */
+.ticket { position: absolute; left: 50%; top: 84px; width: 380px; margin-left: -190px; padding: 0 0 14px 0; display: none; background-color: rgb(253, 246, 214); border-radius: 5px; border-width: 2px; border-color: rgb(214, 196, 140); overflow: hidden; }
+.ticket-head { padding: 7px 18px; flex-direction: row; justify-content: space-between; align-items: center; background-color: rgb(196, 40, 44); }
+.ticket-title { margin: 0; padding: 0; font-size: 27px; letter-spacing: 2px; color: rgb(255, 255, 255); -unity-font-style: bold; }
+.ticket-police { margin: 0; padding: 0; font-size: 11px; letter-spacing: 1px; color: rgb(255, 222, 216); -unity-font-style: bold; }
+.ticket-row { margin: 9px 18px 0 18px; padding-bottom: 5px; flex-direction: row; justify-content: space-between; align-items: flex-end; border-bottom-width: 1px; border-bottom-color: rgb(206, 194, 158); }
+.ticket-key { margin: 0; padding: 0; font-size: 12px; letter-spacing: 1px; color: rgb(128, 116, 88); -unity-font-style: bold; }
+.ticket-value { margin: 0; padding: 0; font-size: 20px; color: rgb(42, 36, 28); -unity-font-style: bold; }
+.ticket-fine { font-size: 30px; color: rgb(196, 40, 44); }
+.ticket-boxes { flex-direction: row; }
+.ticket-box { width: 25px; height: 25px; margin-left: 7px; border-width: 2px; border-color: rgb(128, 116, 88); border-radius: 4px; -unity-text-align: middle-center; font-size: 19px; padding: 0; color: rgb(196, 40, 44); -unity-font-style: bold; }
+.ticket-warning { margin: 10px 18px 0 18px; padding: 0; font-size: 14px; white-space: normal; color: rgb(84, 74, 54); -unity-font-style: bold; -unity-text-align: middle-center; }
+.ticket-warning--last { font-size: 17px; color: rgb(196, 40, 44); }
+.ticket-flash { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; }
+
+/* Highways on the world map. */
+.world-road { position: absolute; width: 170px; height: 44px; align-items: center; }
+.world-shield { width: 26px; height: 27px; align-items: center; }
+.world-shield-number { margin: 5px 0 0 0; padding: 0; font-size: 12px; -unity-text-align: middle-center; -unity-font-style: bold; color: rgb(255, 255, 255); }
+.world-road-name { margin: 1px 0 0 0; padding: 0 5px; border-radius: 4px; background-color: rgba(8, 12, 19, 0.62); font-size: 10px; color: rgb(255, 226, 170); -unity-font-style: bold; text-shadow: 1px 1px 3px rgba(4, 8, 14, 1); }

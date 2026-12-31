@@ -74,6 +74,9 @@ namespace Beamer.World
         /// <summary>The shop has thrown the player out; its door stays shut.</summary>
         public bool Locked { get; set; }
         public bool Loaded => room != null;
+        private Shopkeeper keeper;
+        /// <summary>Whoever stood behind the counter was shot.</summary>
+        public bool KeeperDown => keeper != null && keeper.Down;
         /// <summary>The police station, a sheriff, the rangers or the snow patrol: somebody of the law sits at the desk.</summary>
         public bool Law => plan.Kind == ShopPlan.Style.Police;
         /// <summary>In the doorway, on the floor.</summary>
@@ -191,7 +194,8 @@ namespace Beamer.World
             person.transform.localPosition = design.Keeper;
             person.transform.localRotation = Quaternion.LookRotation(design.Counter - design.Keeper);
             bool station = plan.Kind == ShopPlan.Style.Police;
-            person.AddComponent<Shopkeeper>().Initialize(player, station ? Figure.Officer(false) : Figure.Anybody());
+            keeper = person.AddComponent<Shopkeeper>();
+            keeper.Initialize(player, station ? Figure.Officer(false) : Figure.Anybody(), station);
             if (design.Guest.HasValue)
             {
                 GameObject guest = new GameObject("Guest");

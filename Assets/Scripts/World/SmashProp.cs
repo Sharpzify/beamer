@@ -16,7 +16,7 @@ namespace Beamer.World
         public static event Action<SmashProp, int> Smashed;
 
         private const float LifeSeconds = 7f, FadeSeconds = 1.4f;
-        private const float RespawnSeconds = 24f;
+        private const float RespawnSeconds = 24f, PinSeconds = 90f;
 
         private static readonly List<SmashProp> all = new List<SmashProp>();
         private BoxCollider box;
@@ -27,7 +27,7 @@ namespace Beamer.World
         private float mass, hurt = 1f;
         private int points;
         private float minimumSpeed;
-        private float timer, fadeIn = 1f;
+        private float timer, pinsBack, fadeIn = 1f;
         /// <summary>What it sounds like when it is hit.</summary>
         public HitKind Sound { get; private set; }
         private bool explosive, optional;
@@ -211,6 +211,7 @@ namespace Beamer.World
             body.maxAngularVelocity = 11f;
             body.maxDepenetrationVelocity = 3f;
             timer = 0f;
+            pinsBack = Time.time + PinSeconds;
             scored = byPlayer = false;
             fuse = -1f;
             enabled = true;
@@ -370,6 +371,8 @@ namespace Beamer.World
                 if (fadeIn >= 1f) enabled = false;
                 return;
             }
+            // Pins count by the clock alone. Driving away and back does not bring them back any sooner.
+            if (DisplayName == "PIN") { if (Time.time >= pinsBack) Stand(); return; }
             if (timer < RespawnSeconds) return;
             // Not right in front of the car, which would crash into it while it is still faint.
             UnityEngine.Camera view = UnityEngine.Camera.main;

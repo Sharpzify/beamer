@@ -72,6 +72,8 @@ namespace Beamer.Game
         public bool Arresting { get; private set; }
         /// <summary>Seconds left to stay hidden; 0 while they can see the player.</summary>
         public float HideLeft => Stars == 0 ? known : Spotted ? 0f : Mathf.Clamp(KnownSeconds - hidden, 0f, KnownSeconds);
+        /// <summary>The same as a share of the whole time, for the clock in the stars.</summary>
+        public float HideShare => HideLeft / KnownSeconds;
         /// <summary>They have stopped searching, but for a while everybody who sees the player still knows the face.</summary>
         public bool Known => Stars == 0 && known > 0f;
         /// <summary>How many stars come back when somebody recognizes the player.</summary>
@@ -344,7 +346,7 @@ namespace Beamer.Game
             ticketAt = Time.time;
             tickets++;
             if (tickets > 3) { tickets = 0; Report(crime, 2f, "Four tickets in a row are enough. " + plain, false, true); return; }
-            director.Ticket(plain, tickets == 3);
+            director.Ticket(plain, tickets);
         }
 
         private bool AnybodySees()

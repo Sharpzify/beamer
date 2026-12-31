@@ -374,12 +374,13 @@ namespace Beamer.UI
         private void Fill()
         {
             names.Clear();
+            foreach (WildRoad road in WorldMap.Roads) if (road.Highway && WorldMap.Number(road.Name) > 0) Shield(road);
             Name("BEAMER CITY", new Vector3(0f, 0f, -270f), "world-city");
             foreach (Place place in WorldMap.Places)
                 if (place.Kind == PlaceKind.City)
                 {
                     Town town = WorldMap.Towns.Find(t => t.Id == place.Id);
-                    Vector3 at = town.Centre + new Vector3(0f, 0f, town.Biome == Biome.Snow ? -town.Radius - 110f : town.Radius + 120f);
+                    Vector3 at = CityName(town);
                     Name(place.Name, at, "world-city");
                     if (!director.CityOpen(town)) Name((town.Id == "mesa" ? "SANDSTORM" : town.Id == "bay" ? "ROAD BLOWN UP" : "AVALANCHE") + ": level " + town.NeedLevel + ", " + town.Price.ToString("N0") + " points", at + new Vector3(0f, 0f, -100f), "world-lock");
                 }
@@ -434,6 +435,63 @@ namespace Beamer.UI
             VisualElement fill = Box(Box(parent, style), "world-fill");
             fill.style.width = Length.Percent(100f * Mathf.Clamp01(share));
             fill.style.backgroundColor = color;
+        }
+
+        /// <summary>Where the name of a city is written.</summary>
+        private static Vector3 CityName(Town town) => town.Centre + new Vector3(0f, 0f, town.Biome == Biome.Snow ? -town.Radius - 110f : town.Radius + 120f);
+
+        /// <summary>The point nearest to the middle of a road where its shield does not cover the name of a place.</summary>
+        private Vector2 FreeSpot(WildRoad road)
+        {
+            int half = road.Points.Count / 2, reach = road.Points.Count * 2 / 5;
+            for (int off = 0; off <= reach; off++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector2 at = At(road.Points[half + off * side]);
+                    bool free = true;
+                    foreach (Place place in WorldMap.Places)
+                    {
+                        bool city = place.Kind == PlaceKind.City;
+                        if (!city && (place.Kind != PlaceKind.Landmark || place.Biome == Biome.Home || !director.Found(place))) continue;
+                        Vector2 name = At(city ? CityName(WorldMap.Towns.Find(t => t.Id == place.Id)) : place.Position + new Vector3(0f, 0f, -85f)) - at;
+                        if (Mathf.Abs(name.x) < 105f && name.y > (city ? -44f : -24f) && name.y < 37f) { free = false; break; }
+                    }
+                    if (free) return at;
+                }
+            return At(road.Points[half]);
+        }
+
+        /// <summary>The number of a highway on its shield, with the name below, about halfway along the road.</summary>
+        private void Shield(WildRoad road)
+        {
+            VisualElement box = Box(names, "world-road");
+            box.pickingMode = PickingMode.Ignore;
+            VisualElement shield = Box(box, "world-shield");
+            shield.pickingMode = PickingMode.Ignore;
+            shield.generateVisualContent += DrawShield;
+            Text(shield, WorldMap.Number(road.Name).ToString(), "world-shield-number");
+            Text(box, road.Name, "world-road-name");
+            Vector2 at = FreeSpot(road);
+            box.style.left = at.x - 85f;
+            box.style.top = at.y - 14f;
+        }
+
+        private static void DrawShield(MeshGenerationContext context)
+        {
+            Vector2 size = context.visualElement.contentRect.size;
+            Painter2D p = context.painter2D;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float edge = pass * 2f, l = edge, r = size.x - edge, t = edge, b = size.y + 1f - edge, m = size.x * 0.5f;
+                p.fillColor = pass == 0 ? Color.white : new Color(0.13f, 0.32f, 0.72f);
+                p.BeginPath();
+                p.MoveTo(new Vector2(l + 3f, t));
+                p.QuadraticCurveTo(new Vector2(m, t + 3f), new Vector2(r - 3f, t));
+                p.QuadraticCurveTo(new Vector2(r + 1f, b * 0.62f), new Vector2(m, b));
+                p.QuadraticCurveTo(new Vector2(l - 1f, b * 0.62f), new Vector2(l + 3f, t));
+                p.ClosePath();
+                p.Fill();
+            }
         }
 
         private void Name(string text, Vector3 position, string style)

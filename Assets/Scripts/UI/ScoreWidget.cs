@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 namespace Beamer.UI
 {
     /// <summary>
-    /// The live trick counter. Points roll up while sliding, the number grows, heats up and leans into the drift,
-    /// single tricks pop out below it, and a finished chain flies into the total.
+    /// The live trick counter, right above the health bar. The number stays upright and in its place while it counts up and changes
+    /// colour, single tricks pop out above it, and a finished chain flies into the total: all the points the player has.
     /// </summary>
     public sealed class ScoreWidget
     {
@@ -22,11 +22,11 @@ namespace Beamer.UI
 
         private readonly GameDirector director;
         private readonly Beamer.Vehicle.CubeCarController car;
-        private readonly VisualElement root, box, compass, activity, chain, fill, feed, rankFill;
-        private readonly Label score, best, points, multiplier, name, flyer, rank;
+        private readonly VisualElement root, chain, fill, feed, rankFill;
+        private readonly Label score, best, points, flat, multiplier, name, flyer, rank;
         private readonly List<Pop> pops = new List<Pop>();
-        private float shownPoints, shownScore, chainOpacity, pointPunch, multiplierPunch, scorePunch, lean, flyTime = FlySeconds;
-        private int lastMultiplier = 1, scoreHeld, lastPointText = -1, lastScoreText = -1, lastBest = -1;
+        private float shownPoints, shownScore = -1f, chainOpacity, multiplierPunch, scorePunch, flyTime = FlySeconds;
+        private int lastMultiplier = 1, scoreHeld, lastPointText = -1, lastScoreText = -1, lastFlat = -1, lastBest = -1, lastSession = -1;
         private Vector2 flyFrom, flyTo;
         private int lastRank = -1;
         private float bankSize, rankPunch;
@@ -46,17 +46,15 @@ namespace Beamer.UI
             shine.Apply();
             rankFill.style.backgroundImage = Background.FromTexture2D(shine);
             chain = panel.Q("chain");
-            box = panel.Q("chain-box");
-            compass = panel.Q("compass");
-            activity = panel.Q("activity");
             points = panel.Q<Label>("chain-points");
+            flat = panel.Q<Label>("chain-flat");
             multiplier = panel.Q<Label>("chain-multiplier");
             name = panel.Q<Label>("chain-label");
             fill = panel.Q("chain-fill");
             feed = panel.Q("chain-feed");
             flyer = panel.Q<Label>("score-flyer");
             flyer.style.display = DisplayStyle.None;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 3; i++)
             {
                 Label label = new Label { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("chain-pop");
@@ -79,12 +77,11 @@ namespace Beamer.UI
 
         private void OnScored(string trick, int value)
         {
-            pointPunch = 1f;
-            // Reuse the oldest pop-up and move it to the top of the list.
+            // Reuse the oldest pop-up and move it to the bottom of the list, next to the number.
             Pop pop = pops[pops.Count - 1];
             pops.RemoveAt(pops.Count - 1);
             pops.Insert(0, pop);
-            pop.Label.SendToBack();
+            pop.Label.BringToFront();
             pop.Label.text = trick + "  +" + value;
             pop.Label.style.display = DisplayStyle.Flex;
             pop.Age = 0f;
@@ -98,50 +95,26 @@ namespace Beamer.UI
             flyer.text = "+" + value.ToString("N0");
             flyer.style.color = Heat[Mathf.Clamp(lastMultiplier - 1, 0, Heat.Length - 1)];
             flyer.style.display = DisplayStyle.Flex;
-            flyFrom = chain.resolvedStyle.display == DisplayStyle.None ? new Vector2(root.layout.width - 155f, AsideTop + 60f) : root.WorldToLocal(points.worldBound.center);
+            flyFrom = chain.resolvedStyle.display == DisplayStyle.None ? new Vector2(root.layout.width * 0.5f, root.layout.height - 100f) : root.WorldToLocal(points.worldBound.center);
             flyTo = root.WorldToLocal(score.worldBound.center);
             flyTime = 0f;
-            // On the way up from below the score there is no room for the single tricks as well.
-            flySize = movedAside ? 0.66f : 1f;
-            if (movedAside) foreach (Pop pop in pops) pop.Age = Mathf.Max(pop.Age, PopSeconds - 0.12f);
         }
 
         public void Update(float dt)
         {
-            PlaceChain(dt);
             UpdateChain(dt);
             UpdatePops(dt);
             UpdateTotal(dt);
         }
 
-        private const float AsideTop = 156f;
-        private float aside, middleTop, flySize = 1f;
-        private bool movedAside;
-
-        /// <summary>
-        /// Tricks count up in the middle of the screen. As soon as a message needs that spot the counter slides over
-        /// below the score, and it stays there until the chain is finished, so it does not go back and forth.
-        /// </summary>
-        private void PlaceChain(float dt)
-        {
-            bool idle = chainOpacity <= 0f && pops[0].Age >= PopSeconds;
-            if (director.BannerTime > 0f) movedAside = true; else if (idle) movedAside = false;
-            aside = idle ? movedAside ? 1f : 0f : Mathf.MoveTowards(aside, movedAside ? 1f : 0f, dt * 4f);
-            float goal = 66f;
-            if (compass.resolvedStyle.display != DisplayStyle.None) goal += 110f;
-            if (activity.resolvedStyle.display != DisplayStyle.None) goal += activity.layout.height + 10f;
-            middleTop = idle ? goal : Mathf.Lerp(middleTop, goal, 1f - Mathf.Exp(-10f * dt));
-            float width = root.layout.width;
-            if (!(width > 1f)) return;
-            float t = aside * aside * (3f - 2f * aside);
-            box.style.left = Mathf.Lerp(width * 0.5f - 115f, width - 270f, t);
-            box.style.top = Mathf.Lerp(middleTop, AsideTop, t);
-            box.style.scale = new Scale(Vector2.one * Mathf.Lerp(1f, 0.85f, t));
-        }
+        /// <summary>Whether the counter needs its place above the health bar right now.</summary>
+        public bool Counting => chainOpacity > 0f || pops[0].Age < PopSeconds;
 
         private void UpdateChain(float dt)
         {
-            bool active = director.ChainPoints >= 2f;
+            // Points that the multiplier touches are the big number; with nothing but crashes it is theirs.
+            float tricks = director.ChainPoints, crashes = director.FlatPoints, main = tricks >= 1f ? tricks : crashes;
+            bool active = main >= 2f;
             chainOpacity = Mathf.MoveTowards(chainOpacity, active ? 1f : 0f, dt * (active ? 9f : 7f));
             chain.style.display = chainOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if (!active) { shownPoints = 0f; lastMultiplier = 1; }
@@ -149,12 +122,19 @@ namespace Beamer.UI
             chain.style.opacity = chainOpacity;
             if (!active) return;
 
-            shownPoints = Mathf.Lerp(shownPoints, director.ChainPoints, 1f - Mathf.Exp(-13f * dt));
+            shownPoints = Mathf.Lerp(shownPoints, main, 1f - Mathf.Exp(-13f * dt));
             int rounded = Mathf.RoundToInt(shownPoints);
             if (rounded != lastPointText)
             {
                 lastPointText = rounded;
                 points.text = rounded.ToString("N0");
+            }
+
+            int beside = tricks >= 1f ? Mathf.RoundToInt(crashes) : 0;
+            if (beside != lastFlat)
+            {
+                lastFlat = beside;
+                flat.text = beside > 0 ? "+" + beside.ToString("N0") : "";
             }
 
             int times = director.Multiplier;
@@ -168,21 +148,13 @@ namespace Beamer.UI
             fill.style.backgroundColor = heat;
             fill.style.width = Length.Percent(Mathf.Clamp01(director.ChainTime01) * 100f);
 
+            // The single tricks above the number already say what it was for.
             bool drifting = director.Drifting;
+            name.style.visibility = drifting || pops[0].Age >= PopSeconds ? StyleKeyword.Null : Visibility.Hidden;
             name.text = drifting ? "DRIFT  " + Mathf.RoundToInt(Mathf.Abs(car.SlipAngle)) + "\u00B0" : director.ChainLabel;
-            lean = Mathf.Lerp(lean, drifting ? Mathf.Clamp(car.SlipAngle * -0.16f, -7f, 7f) : 0f, 1f - Mathf.Exp(-7f * dt));
-            pointPunch = Mathf.MoveTowards(pointPunch, 0f, dt * 4f);
             multiplierPunch = Mathf.MoveTowards(multiplierPunch, 0f, dt * 2.6f);
 
-            float size = 1f + Mathf.Clamp01(director.ChainPoints / 500f) * 0.4f + pointPunch * pointPunch * 0.3f;
-            size = Mathf.Lerp(size, 0.9f, aside * 0.75f); // less room at the side
-            float buzz = drifting ? 1f + car.DriftHeat * 2f : 0f; // trembles harder the longer the slide
-            float t = Time.unscaledTime;
-            points.style.scale = new Scale(Vector2.one * size);
-            points.style.rotate = new Rotate(new Angle(lean));
-            points.style.translate = new Translate(Mathf.Sin(t * 47f) * buzz, Mathf.Cos(t * 39f) * buzz);
-            multiplier.style.scale = new Scale(Vector2.one * (1f + multiplierPunch * multiplierPunch * 0.8f));
-            multiplier.style.rotate = new Rotate(new Angle(-6f + multiplierPunch * 14f));
+            multiplier.style.scale = new Scale(Vector2.one * (1f + multiplierPunch * multiplierPunch * 0.5f));
         }
 
         private void UpdatePops(float dt)
@@ -207,7 +179,7 @@ namespace Beamer.UI
                 Vector2 at = Vector2.Lerp(flyFrom, flyTo, eased) + Vector2.up * (Mathf.Sin(t * Mathf.PI) * 40f);
                 flyer.style.left = at.x - 150f;
                 flyer.style.top = at.y - 35f;
-                flyer.style.scale = new Scale(Vector2.one * (flySize * (1f + Mathf.Sin(t * Mathf.PI) * 0.35f)));
+                flyer.style.scale = new Scale(Vector2.one * (0.8f * (1f + Mathf.Sin(t * Mathf.PI) * 0.35f)));
                 flyer.style.opacity = Mathf.Clamp01((1f - t) * 5f);
                 if (flyTime >= FlySeconds)
                 {
@@ -217,7 +189,8 @@ namespace Beamer.UI
                 }
             }
 
-            float target = director.Score - scoreHeld;
+            float target = director.Wallet - scoreHeld;
+            if (shownScore < 0f) shownScore = target; // no counting up from zero when the game starts
             shownScore = Mathf.Abs(target - shownScore) < 1f ? target : Mathf.Lerp(shownScore, target, 1f - Mathf.Exp(-7f * dt));
             int rounded = Mathf.RoundToInt(shownScore);
             if (rounded != lastScoreText)
@@ -231,26 +204,28 @@ namespace Beamer.UI
             score.style.translate = new Translate(Mathf.Sin(Time.unscaledTime * 67f) * shake, Mathf.Cos(Time.unscaledTime * 59f) * shake);
             UpdateRank(dt);
             score.style.color = Color.Lerp(new Color(0.98f, 0.99f, 1f), new Color(1f, 0.8f, 0.35f), scorePunch);
-            // Beating the record is shown the whole time it is happening.
-            bool record = director.Score > 0 && director.Score >= director.BestScore;
+            // Below it the points since the last start, and the record. Beating that is shown the whole time it is happening.
+            int session = director.Score;
+            bool record = session > 0 && session >= director.BestScore;
             int shownBest = record ? -2 : director.BestScore;
-            if (shownBest == lastBest) return;
+            if (shownBest == lastBest && session == lastSession) return;
             lastBest = shownBest;
-            best.text = record ? "NEW BEST!" : "BEST " + shownBest.ToString("N0");
+            lastSession = session;
+            best.text = session.ToString("N0") + (record ? " \u2022 NEW BEST!" : " \u2022 BEST " + shownBest.ToString("N0"));
             best.style.color = record ? new Color(1f, 0.8f, 0.36f) : new Color(0.89f, 0.92f, 0.95f);
         }
 
         private void UpdateRank(float dt)
         {
-            int now = ScoreRanks.IndexOf(Mathf.RoundToInt(shownScore));
+            int now = ScoreRanks.IndexOf(director.Score);
             if (now != lastRank)
             {
                 if (now > lastRank && lastRank >= 0) rankPunch = 1f;
                 lastRank = now;
-                rank.text = ScoreRanks.Name(now);
+                rank.text = "LV " + (now + 1) + " \u2022 " + ScoreRanks.Name(now);
                 rank.style.color = rankFill.style.unityBackgroundImageTintColor = Heat[Mathf.Min(now + 1, Heat.Length - 1)];
             }
-            rankFill.style.width = Length.Percent(ScoreRanks.Progress(shownScore, now) * 100f);
+            rankFill.style.width = Length.Percent(ScoreRanks.Progress(director.Score, now) * 100f);
             if (rankPunch <= 0f) return;
             rankPunch = Mathf.MoveTowards(rankPunch, 0f, dt * 1.4f);
             rank.style.scale = new Scale(Vector2.one * (1f + rankPunch * rankPunch * 0.6f));

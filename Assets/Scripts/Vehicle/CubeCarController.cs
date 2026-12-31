@@ -51,7 +51,6 @@ namespace Beamer.Vehicle
         private Quaternion spawnRotation;
         private float steering;
         private float steerVelocity;
-        private float steerPull;
         private float shiftTimer;
         private float highRevs;
         private float holdGear;
@@ -221,11 +220,15 @@ namespace Beamer.Vehicle
             // Button presses belong in Update: FixedUpdate can miss them or see them twice.
             if (Time.timeScale <= 0f || Destroyed) return;
             if (OnFoot) { if (!body.isKinematic && FellOut()) Recover(false); return; }
-            if (Beamer.Input.DriveInput.RecoverPressed) Recover(false);
+            if (Towed) return;
+            if (Beamer.Input.DriveInput.RecoverHeld) Recover(false);
             else if (Beamer.Input.DriveInput.HomePressed) Recover(true);
             else if (FellOut())
                 Recover(false);
         }
+
+        /// <summary>On the hook of the tow truck, which moves it from now on.</summary>
+        public bool Towed { get; set; }
 
         /// <summary>Below the ground, or beyond the mountains at the end of the world.</summary>
         private bool FellOut()
@@ -336,7 +339,7 @@ namespace Beamer.Vehicle
         {
             steering = Mathf.SmoothDamp(steering, Beamer.Input.DriveInput.Steering, ref steerVelocity, steerTime, Mathf.Infinity, dt);
             float limit = Mathf.Lerp(lowSpeedSteerAngle, highSpeedSteerAngle, Mathf.Sqrt(Mathf.Clamp01(planarSpeed / 55f)));
-            float angle = steering * limit + steerPull;
+            float angle = steering * limit;
             // Counter-steer assist: point the front wheels towards the slide so drifts can be held.
             if (!reverseGear && planarSpeed > 7f && Mathf.Abs(SlipAngle) > 5f)
                 angle += Mathf.Clamp(SlipAngle, -40f, 40f) * 0.55f;
@@ -748,16 +751,14 @@ namespace Beamer.Vehicle
 
         public void AddNitro(float fraction) => NitroFraction = Mathf.Clamp01(NitroFraction + fraction);
 
-        /// <summary>Knocks a wheel out of line; a bent front wheel also makes the car pull to one side.</summary>
+        /// <summary>Knocks a wheel out of line; only to look at, the car still drives straight.</summary>
         public void BendWheel(int index, float degrees)
         {
             camber[index] = Mathf.Clamp(camber[index] + degrees, -16f, 16f);
-            if (index < 2) steerPull = Mathf.Clamp(steerPull + degrees * 0.12f, -2.2f, 2.2f);
         }
 
         public void StraightenWheels()
         {
-            steerPull = 0f;
             for (int i = 0; i < 4; i++) camber[i] = 0f;
         }
 
@@ -774,7 +775,6 @@ namespace Beamer.Vehicle
             Quaternion rotation = spawnRotation;
             if (!toStart) FindRoad(out position, out rotation);
             PlaceAt(position, rotation);
-            if (FuelLiters <= 0f) Refuel(fuelCapacityLiters * 0.08f); // enough to reach a pump, so nobody is stranded
         }
 
         private static readonly float[] Shifts = { 0f, 8f, -8f, 16f, -16f, 24f, -24f };
@@ -800,6 +800,9 @@ namespace Beamer.Vehicle
             }
             position = first;
         }
+
+        /// <summary>Whether the car could stand here without touching anything.</summary>
+        public bool Fits(Vector3 onGround, Quaternion turn) => !Taken(onGround + Vector3.up * 0.95f, turn);
 
         private bool Taken(Vector3 centre, Quaternion turn)
         {

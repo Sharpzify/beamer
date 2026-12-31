@@ -38,6 +38,7 @@ namespace Beamer.Game
             bool counter = Away(hall.Counter) < 1.9f, shelf = false;
             foreach (Vector3 spot in hall.Shelves) shelf |= Away(hall.World(spot)) < 1.35f;
             if (!counter && !shelf) return false;
+            if (hall.KeeperDown) { if (counter && !AtTheStation) Prompt = "Nobody is left behind the counter"; return counter; }
             if (AtTheStation)
             {
                 if (police.Stars > 0 || police.Known) return false; // they have other plans

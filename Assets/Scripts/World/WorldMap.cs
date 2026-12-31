@@ -384,6 +384,23 @@ namespace Beamer.World
             PlanHomes();
         }
 
+        /// <summary>The number on the shield of a highway, or 0.</summary>
+        public static int Number(string road)
+        {
+            switch (road)
+            {
+                case "Mesa Highway": return 55;
+                case "Sunrise Highway": return 10;
+                case "Timberline Highway": return 21;
+                case "Evergreen Highway": return 12;
+                case "Avalanche Highway": return 88;
+                case "Frostpeak Pass": return 90;
+                case "Sundown Highway": return 66;
+                case "South Gate": return 7;
+                default: return 0;
+            }
+        }
+
         private static int Node(float x, float z)
         {
             Nodes.Add(new Vector3(x, Land(x, z, false) + 0.3f, z));
@@ -395,7 +412,14 @@ namespace Beamer.World
             // A loose grid of wide streets, with a loop that runs out past the mesas.
             int[,] n = new int[5, 3];
             for (int i = 0; i < 5; i++)
-                for (int j = 0; j < 3; j++) n[i, j] = Node(1230f + i * 95f, -245f + j * 95f);
+                for (int j = 0; j < 3; j++)
+                {
+                    n[i, j] = Node(1230f + i * 95f, -245f + j * 95f);
+                    // The hills stay outside: a crossing up on a hump makes a wall next to every shop beside it.
+                    Vector3 level = Nodes[n[i, j]];
+                    level.y = Mathf.Lerp(8.8f, level.y, 0.3f);
+                    Nodes[n[i, j]] = level;
+                }
             Highway("Mesa Highway", Biome.Desert, new Vector2(224f, -216f), n[0, 1], new Vector2(336f, -216f), new Vector2(430f, -208f), new Vector2(530f, -150f),
                 new Vector2(640f, -70f), new Vector2(745f, -95f), new Vector2(805f, -122f), new Vector2(925f, -122f), new Vector2(985f, -95f), new Vector2(1070f, -45f), new Vector2(1155f, -110f));
             string[] ns = { "First St", "Cactus St", "Mesa St", "Coyote St", "Last St" }, ew = { "Rattler Ave", "Main Strip", "Sunrise Ave" };
@@ -513,6 +537,9 @@ namespace Beamer.World
             int count = p.Count, flat = road.Highway ? 3 : 2, reach = road.Highway ? 11 : 4;
             float[] y = new float[count], next = new float[count];
             for (int i = 0; i < count; i++) y[i] = FromHome(p[i].x, p[i].z) <= HomeHalf ? 0.03f : Land(p[i].x, p[i].z, false) + 0.3f;
+            // The streets of the desert town hardly follow the hills, or they stand high above the shops next to them.
+            bool grid = road.Biome == Biome.Desert && !road.Highway && !road.Dirt && road.From >= 0 && road.Name != "Coyote Loop";
+            if (grid) for (int i = 0; i < count; i++) y[i] = Mathf.Lerp(Mathf.Lerp(from.y, to.y, i / (count - 1f)), y[i], 0.3f);
             for (int pass = 0; pass < 4; pass++)
             {
                 for (int i = 0; i < count; i++)

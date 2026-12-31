@@ -152,8 +152,9 @@ namespace Beamer.World
                 int way = other.gameObject.activeSelf ? other.Blinker : 0;
                 if (way == 0 || !other.BlinkerLit || (other.transform.position - eye).sqrMagnitude > 130f * 130f) continue;
                 float end = other.HalfLength + 0.09f;
-                Lamp(other.transform, new Vector3(way * 0.74f, 0.66f, end), 0.17f, Color.white);
-                Lamp(other.transform, new Vector3(way * 0.74f, 0.8f, -end), 0.17f, Color.white);
+                // Right on the lights of the models, which sit between 0.42 and 0.82 m from the middle and 0.62 and 0.8 m up.
+                Lamp(other.transform, new Vector3(way * 0.62f, 0.71f, end), 0.17f, Color.white);
+                Lamp(other.transform, new Vector3(way * 0.62f, 0.71f, -end), 0.17f, Color.white);
             }
             blinkers.enabled = v.Count > 0;
             if (v.Count == 0) return;

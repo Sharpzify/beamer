@@ -91,13 +91,14 @@ namespace Beamer.Game
         public const float LowHealth = 0.35f, LowFuel = 0.2f;
         /// <summary>True when it is time to visit a gas station.</summary>
         public bool NeedsStation => !GameOver && !OnFoot && (car.Health < LowHealth || car.FuelFraction < LowFuel);
+        /// <summary>The closest gas station that is not in a city which is still locked.</summary>
         public Vector3 NearestPump
         {
             get
             {
                 Vector3 best = CityBuilder.Pumps[0];
                 foreach (Vector3 pump in CityBuilder.Pumps)
-                    if ((pump - car.Place).sqrMagnitude < (best - car.Place).sqrMagnitude) best = pump;
+                    if (Reachable(pump) && (pump - car.Place).sqrMagnitude < (best - car.Place).sqrMagnitude) best = pump;
                 return best;
             }
         }
@@ -184,11 +185,13 @@ namespace Beamer.Game
             UpdateService(dt);
             if (!OnFoot) UpdatePump(dt);
             UpdateChop();
-            if (!OnFoot) UpdateActivity(dt);
+            if (!OnFoot && !Towing) UpdateActivity(dt);
             UpdateCities(dt);
             UpdateExploration(dt);
             UpdateRumors(dt);
             UpdateRoute(dt);
+            UpdateTow(dt);
+            if (HoldShare > 0.05f) Prompt = HoldWords;
             if (Prompt.Length > 0 || OnFoot) return;
             if (car.CanTrick && hints < 4)
             {
@@ -198,7 +201,7 @@ namespace Beamer.Game
             }
             if (hinting) { hinting = false; hints++; }
             if (car.Stalled) Prompt = "Engine blew! Restarting...";
-            else if (!car.EngineRunning) Prompt = "Out of fuel! R for a small splash, or use a fuel can (F to get out)";
+            else if (!car.EngineRunning) Prompt = TowWords;
             else if (car.Overheat > 0.35f) Prompt = "Engine overheating! Ease off the gas and nitro to cool it down";
             else if (car.Health < 0.18f) Prompt = "One more crash and it blows! Follow the gas icon to repair";
         }
@@ -244,6 +247,7 @@ namespace Beamer.Game
         public void Retry()
         {
             if (!GameOver) return;
+            Beamer.Input.DriveInput.ForgetHolds();
             bool freed = Busted;
             GameOver = false;
             hitStop = 0f;
@@ -256,7 +260,7 @@ namespace Beamer.Game
             People.Clear();
             Score = 0;
             rank = 0;
-            ChainPoints = 0f;
+            ChainPoints = FlatPoints = 0f;
             chainEvents = 0;
             driftTime = driftIdle = airTime = pumpTime = 0f;
             foreach (EventStart start in starts) start.Beacon.SetActive(true);
@@ -270,6 +274,13 @@ namespace Beamer.Game
             hitStop -= Time.unscaledDeltaTime;
             Time.timeScale = hitStop > 0f ? 0.3f : 1f;
         }
+
+        // ---- keys that have to be held ----
+
+        private bool HoldsRecover => Beamer.Input.DriveInput.RecoverHold > 0f && (!OnFoot || Gun == Item.None && !walker.Busy);
+        /// <summary>0 to 1 while R or E is held for something that should not happen by accident.</summary>
+        public float HoldShare => GameOver || Towing ? 0f : HoldsRecover ? Beamer.Input.DriveInput.RecoverHold : !OnFoot && Current != Activity.None ? Beamer.Input.DriveInput.ActionHold : 0f;
+        private string HoldWords => HoldsRecover ? "Keep holding R: back to the road" : Current == Activity.Mission ? "Keep holding E: cancel the job" : "Keep holding E: cancel the event";
 
         // ---- scoring ----
 
@@ -302,7 +313,7 @@ namespace Beamer.Game
             pinTime = Time.time;
             if (++pins < 10) return;
             pins = 0;
-            AddToChain("STRIKE", 1000f, true);
+            AddToChain("STRIKE", 1000f / Pay, true, true);
             CarAudio.Fanfare();
             ShowBanner("STRIKE!", "All ten pins   +1,000", 2.4f, Say.Small);
         }
@@ -310,15 +321,19 @@ namespace Beamer.Game
         /// <summary>What a stunt is worth, compared to the numbers it is written down with. Nitro is not affected.</summary>
         private const float Pay = 1f / 3f;
 
-        private void AddToChain(string label, float points, bool newEvent)
+        /// <summary>Points of this chain that the multiplier does not touch: for driving into things.</summary>
+        public float FlatPoints { get; private set; }
+
+        private void AddToChain(string label, float points, bool newEvent, bool flat = false)
         {
             car.ChargeNitro(Mathf.Min(0.3f, points / 2200f)); // everything that scores also fills the boost
             points *= Pay;
-            ChainPoints += points;
+            // A crash neither raises the multiplier nor keeps a good chain alive.
+            if (!flat || ChainPoints <= 0f) ChainTime01 = 1f;
+            if (flat) FlatPoints += points; else ChainPoints += points;
             ChainLabel = label;
-            ChainTime01 = 1f;
             if (!newEvent) return;
-            chainEvents++;
+            if (!flat) chainEvents++;
             Scored?.Invoke(label, Mathf.RoundToInt(points));
         }
 
@@ -327,15 +342,15 @@ namespace Beamer.Game
             car.DriftHeat = Mathf.MoveTowards(car.DriftHeat, Drifting ? Mathf.Clamp01(driftTime / 5f) : 0f, dt * 1.5f);
             if (Multiplier > lastMultiplier) CarAudio.Tick(Multiplier);
             lastMultiplier = Multiplier;
-            if (ChainPoints <= 0f) return;
+            if (ChainPoints + FlatPoints <= 0f) return;
             ChainTime01 -= dt / ChainSeconds;
             if (ChainTime01 <= 0f) BankChain();
         }
 
         private void BankChain()
         {
-            if (ChainPoints <= 0f) return;
-            int banked = Mathf.RoundToInt(ChainPoints * Multiplier);
+            if (ChainPoints + FlatPoints <= 0f) return;
+            int banked = Mathf.RoundToInt(ChainPoints * Multiplier + FlatPoints);
             Score += banked;
             Banked?.Invoke(banked);
             Earn(banked);
@@ -346,7 +361,7 @@ namespace Beamer.Game
                 BestScore = Score;
                 PlayerPrefs.SetInt(BestScoreKey, BestScore);
             }
-            ChainPoints = 0f;
+            ChainPoints = FlatPoints = 0f;
             chainEvents = 0;
             ChainTime01 = 0f;
         }
@@ -449,10 +464,10 @@ namespace Beamer.Game
             if (collision.rigidbody != null && collision.rigidbody.GetComponent<TrafficCar>() != null)
             {
                 if (!police.AtFault(collision.rigidbody)) return;
-                AddToChain("TRAFFIC HIT", 60f + change * 15f, true);
+                AddToChain("TRAFFIC HIT", 60f + change * 15f, true, true);
                 if (change > 2.5f) police.Report("Cars hit", 0.34f, "Hit and run.");
             }
-            else if (change > 5f) AddToChain(change > 11f ? "HUGE CRASH" : "CRASH", change * 12f, true);
+            else if (change > 5f) AddToChain(change > 11f ? "HUGE CRASH" : "CRASH", change * 12f, true, true);
         }
 
         private void OnCrushed(TrafficCar flat)
@@ -460,11 +475,11 @@ namespace Beamer.Game
             CarAudio.Crash(HitKind.Car, 5f);
             chaseCamera.Jolt(0.18f);
             Fx.Sparks(flat.transform.position + Vector3.up, Vector3.up * 2f, 8);
-            AddToChain("CAR CRUSHED", 150f, true);
+            AddToChain("CAR CRUSHED", 150f, true, true);
             police.Report("Cars crushed", 0.45f, "You drove over a car.");
         }
 
-        private void OnPartLost(string part) => AddToChain("LOST " + part, 40f, false);
+        private void OnPartLost(string part) => AddToChain("LOST " + part, 40f, false, true);
 
         private void OnSmashed(SmashProp prop, int points)
         {
@@ -475,7 +490,7 @@ namespace Beamer.Game
                 ShakePizza(points * 0.0003f);
             }
             if (prop.DisplayName == "PIN") CountPin();
-            AddToChain(prop.DisplayName, points, true);
+            AddToChain(prop.DisplayName, points, true, true);
             if (!prop.Breakaway) police.Report("City property smashed", 0.05f, "You are taking the city apart.");
             if (Current == Activity.Smash && !CountingDown || mission != null && mission.Goal == Goal.Smash) checkpoint++;
         }
@@ -548,7 +563,7 @@ namespace Beamer.Game
                 if (Current == Activity.Race) rival.Go();
             }
 
-            if (action) { Finish(false); return; }
+            if (Beamer.Input.DriveInput.ActionHeld) { Finish(false); return; }
             switch (Current)
             {
                 case Activity.Race: UpdateRace(dt); break;
@@ -584,6 +599,7 @@ namespace Beamer.Game
 
         private void Begin(Activity activity, Vector3 position, float yaw)
         {
+            Beamer.Input.DriveInput.ForgetHolds();
             Current = activity;
             checkpoint = 0;
             trialPoints = 0f;

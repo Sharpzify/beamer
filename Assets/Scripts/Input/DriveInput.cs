@@ -23,6 +23,15 @@ namespace Beamer.Input
         public static bool CameraPressed { get; private set; }
         public static bool PaintPressed { get; private set; }
         public static bool ActionPressed { get; private set; }
+        /// <summary>How long R and E have to be held where a tap would be too easy.</summary>
+        public const float HoldSeconds = 3f;
+        /// <summary>0 to 1 while the key is held down.</summary>
+        public static float RecoverHold { get; private set; }
+        public static float ActionHold { get; private set; }
+        /// <summary>True only during the frame in which the key was held long enough.</summary>
+        public static bool RecoverHeld { get; private set; }
+        public static bool ActionHeld { get; private set; }
+        private static bool recoverSpent, actionSpent;
         public static bool PausePressed { get; private set; }
         public static bool HelpPressed { get; private set; }
         public static bool MapPressed { get; private set; }
@@ -64,6 +73,26 @@ namespace Beamer.Input
             Walk = Vector2.zero;
             FirePressed = FireHeld = Aim = false;
             ActionPressed = PausePressed = HelpPressed = MapPressed = GaragePressed = false;
+            RecoverHold = ActionHold = 0f;
+            RecoverHeld = ActionHeld = recoverSpent = actionSpent = false;
+        }
+
+        /// <summary>A key that is still down from something else has to be let go before it counts again.</summary>
+        public static void ForgetHolds()
+        {
+            RecoverHold = ActionHold = 0f;
+            recoverSpent = actionSpent = true;
+        }
+
+        private static float Hold(bool down, float held, ref bool spent, out bool done)
+        {
+            done = false;
+            if (!down) spent = false;
+            if (!down || spent || Time.timeScale <= 0f) return 0f;
+            held += Mathf.Min(Time.unscaledDeltaTime, 0.1f) / HoldSeconds;
+            if (held < 1f) return held;
+            done = spent = true;
+            return 0f;
         }
 
         public static void SetTouch(float steering, float throttle, float brake)
@@ -79,7 +108,7 @@ namespace Beamer.Input
             bool nitro = false, recover = false, home = false, view = false;
             bool paint = false, action = false, pause = false, help = false, map = false, garage = false;
             int zoom = 0, item = 0;
-            bool jump = false, door = false, bag = false;
+            bool jump = false, door = false, bag = false, recoverDown = false, actionDown = false;
 
             Keyboard k = Keyboard.current;
             if (k != null && !Typing)
@@ -91,6 +120,8 @@ namespace Beamer.Input
                 if (k.spaceKey.isPressed) handbrake = 1f;
                 nitro = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 recover = k.rKey.wasPressedThisFrame;
+                recoverDown = k.rKey.isPressed;
+                actionDown = k.eKey.isPressed || k.enterKey.isPressed;
                 home = k.backspaceKey.wasPressedThisFrame;
                 view = k.cKey.wasPressedThisFrame;
                 paint = k.vKey.wasPressedThisFrame;
@@ -123,6 +154,8 @@ namespace Beamer.Input
                 if (g.buttonSouth.isPressed) handbrake = 1f;
                 nitro |= g.buttonWest.isPressed || g.rightShoulder.isPressed;
                 recover |= g.selectButton.wasPressedThisFrame;
+                recoverDown |= g.selectButton.isPressed;
+                actionDown |= g.buttonNorth.isPressed;
                 view |= g.rightStickButton.wasPressedThisFrame;
                 map |= g.dpad.up.wasPressedThisFrame;
                 garage |= g.dpad.left.wasPressedThisFrame;
@@ -152,6 +185,9 @@ namespace Beamer.Input
             BagPressed = bag;
             ItemPressed = item;
             MapZoom = zoom;
+            RecoverHold = Hold(recoverDown, RecoverHold, ref recoverSpent, out bool recovered);
+            ActionHold = Hold(actionDown, ActionHold, ref actionSpent, out bool acted);
+            RecoverHeld = recovered; ActionHeld = acted;
             RecoverPressed = recover; HomePressed = home; CameraPressed = view; PaintPressed = paint;
             ActionPressed = action; PausePressed = pause; HelpPressed = help; MapPressed = map; GaragePressed = garage;
         }

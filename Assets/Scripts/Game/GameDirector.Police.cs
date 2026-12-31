@@ -37,13 +37,15 @@ namespace Beamer.Game
             ShowBanner("YOU LOST THEM", FormatTime(seconds) + " on the run   +" + Mathf.RoundToInt(points * Pay).ToString("N0"), 3.2f, Say.Normal, "police", stars, null, CarAudio.Fanfare);
         }
 
-        /// <summary>Something small: a few points and they let the player go.</summary>
-        public void Ticket(string why, bool last)
+        /// <summary>A ticket was written: why, what it cost, and the how many-th in a row it is.</summary>
+        public event System.Action<string, int, int> Ticketed;
+
+        /// <summary>Something small: a few points and they let the player go. The slip itself is drawn by TicketWidget.</summary>
+        public void Ticket(string why, int count)
         {
             int price = Mathf.Min(50, Wallet);
             if (price > 0) Spend(price);
-            CarAudio.Beep();
-            ShowBanner("TICKET", why + (price > 0 ? "   -" + price + " points" : "") + (last ? "   One more and they come after you." : ""), 2.8f, Say.Normal, "police");
+            Ticketed?.Invoke(why, price, count);
         }
 
         /// <summary>Handcuffs. The car stays where it is, the officers stand around it, and it costs points.</summary>

@@ -68,7 +68,7 @@ namespace Beamer.Game
             if (Gun == Item.None) return;
             bool kept = false;
             foreach (Inventory.Slot slot in Inventory.Bag) kept |= slot.Count > 0 && slot.Item == Gun;
-            if (!OnFoot || !kept || walker.Lying || walker.Held || Indoors && police.Stars == 0) { PutGunAway(); return; }
+            if (!OnFoot || !kept || walker.Lying || walker.Held) { PutGunAway(); return; }
             GunSpec spec = SpecOf(Gun);
             gunPause -= dt;
             heat = Mathf.MoveTowards(heat, 0f, dt * 9f);
@@ -118,6 +118,7 @@ namespace Beamer.Game
                 police.Report("Shots fired", 1.05f, "Shots were fired.", false, heard);
             }
             People.Scare(me, 38f);
+            Shopkeeper.Scare(me);
         }
 
         private float hitMark = -9f;
@@ -153,6 +154,19 @@ namespace Beamer.Game
                 struck = true;
                 return true;
             }
+            foreach (Shopkeeper one in Shopkeeper.All)
+            {
+                if (one.Down) continue;
+                Vector3 chest = one.transform.position + Vector3.up - from;
+                float along = Vector3.Dot(chest, way);
+                Vector3 gap = chest - way * along;
+                if (along < skip || along > best || Mathf.Abs(gap.y) > 0.9f || gap.x * gap.x + gap.z * gap.z > 0.4f * 0.4f) continue;
+                police.Trace(muzzle, from + way * along);
+                one.Shot(way * (3f + spec.Power * 12f));
+                OnKeeperShot(one);
+                struck = true;
+                return true;
+            }
             Vector3 end = any ? found.point : from + way * best;
             police.Trace(muzzle, end);
             if (!any) return false;
@@ -183,5 +197,19 @@ namespace Beamer.Game
         }
 
         private float toldPolice = -99f;
+
+        /// <summary>The alarm goes off, the police come, and the shop is shut for a while.</summary>
+        private void OnKeeperShot(Shopkeeper one)
+        {
+            CarAudio.Alarm(0.5f);
+            if (one.Law) police.Report("Officers shot", 2f, "You shot an officer.", false, true);
+            else police.Report("People shot", 1.6f, "Somebody in a shop was shot.", false, true);
+            foreach (Shop shop in shops)
+            {
+                bool inside = hall != null && (shop.At - hall.transform.position).sqrMagnitude < 4f;
+                if (inside || (shop.Door - one.transform.position).sqrMagnitude < 3f * 3f) shop.ShutUntil = Time.time + 150f;
+            }
+            if (hall != null && !hall.Law && hall.Model != "B_Chop") hall.Locked = true;
+        }
     }
 }

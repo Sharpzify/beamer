@@ -16,7 +16,7 @@ namespace Beamer.UI
         private float bright = BrightSeconds, opacity = 1f, punch, trailDelay, beat;
         private int lastPercent = -1;
         private Color color = Good;
-        private bool wasSafe, wasLow, healing;
+        private bool wasSafe, wasLow, wasOnFoot, healing;
         private float zoom = 1f;
 
         public const float ZoomSeconds = 0.9f;
@@ -32,8 +32,15 @@ namespace Beamer.UI
         }
 
         /// <param name="safe">Nothing can hurt the car right now: the bar turns blue.</param>
-        public void Update(float health, bool safe, float dt)
+        /// <param name="onFoot">Whose health it is: the player's own or that of the car.</param>
+        public void Update(float health, bool safe, bool onFoot, float dt)
         {
+            if (onFoot != wasOnFoot)
+            {
+                wasOnFoot = onFoot;
+                last = shown = trail = health;
+                healing = false;
+            }
             if (Mathf.Abs(health - last) > 0.0005f)
             {
                 if (last - health > 0.004f) // a slowly boiling engine should not shake the bar

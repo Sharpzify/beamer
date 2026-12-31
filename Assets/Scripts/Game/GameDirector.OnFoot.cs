@@ -88,7 +88,7 @@ namespace Beamer.Game
             {
                 if (DriveInput.DoorPressed)
                 {
-                    if (Current != Activity.None) ShowBanner("NOT NOW", "Finish the job first, or press E to quit it.", 1.8f, Say.Small, "foot");
+                    if (Current != Activity.None) ShowBanner("NOT NOW", "Finish the job first, or hold E to quit it.", 1.8f, Say.Small, "foot");
                     else if (leaving) StopLeaving();
                     else if (car.Body.linearVelocity.magnitude > 22f) ShowBanner("TOO FAST", "Slow down to get out.", 1.4f, Say.Small, "foot");
                     else { leaving = true; leaveIn = 4f; }
@@ -119,7 +119,7 @@ namespace Beamer.Game
             if (walker.Busy) return;
             UpdateWitness(me);
             if (Prompt.Length > 0) return;
-            if (DriveInput.RecoverPressed && Gun == Item.None) { walker.Place(NearestRoad(me)); return; }
+            if (DriveInput.RecoverHeld && Gun == Item.None) { walker.Place(NearestRoad(me)); return; }
             if (DriveInput.ItemPressed > 0) UseItem(DriveInput.ItemPressed - 1);
 
             if (Indoors) { if (Browse(me)) return; }
@@ -419,6 +419,7 @@ namespace Beamer.Game
         private void BackInOwnCar()
         {
             StopAllCoroutines();
+            EndTow();
             if (entering != null) entering.HeldUp = false;
             entering = null;
             if (pulledOut != null) pulledOut.Held = false;
@@ -479,7 +480,6 @@ namespace Beamer.Game
             if (IsGun(item))
             {
                 if (!OnFoot) ShowBanner("BOTH HANDS ON THE WHEEL", "Get out of the car first (F).", 1.8f, Say.Small, "item");
-                else if (Indoors && police.Stars == 0) ShowBanner("NOT IN HERE", "", 1.4f, Say.Small, "item");
                 else DrawGun(item);
                 return;
             }
@@ -556,28 +556,64 @@ namespace Beamer.Game
     }
 
     /// <summary>Waits at the door of a shop and turns to whoever comes near.</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // statics are reset by hand
     public sealed class Shopkeeper : MonoBehaviour
     {
         private Beamer.Vehicle.CubeCarController player;
         private Figure figure;
-        private float time;
+        private float time, scared;
         private Quaternion home;
+        /// <summary>Shot. Somebody else is there when the shop opens again.</summary>
+        public bool Down { get; private set; }
+        /// <summary>The officer at the desk of a police station.</summary>
+        public bool Law { get; private set; }
+        /// <summary>Everybody who stands in or in front of a shop right now.</summary>
+        public static readonly List<Shopkeeper> All = new List<Shopkeeper>();
 
-        public void Initialize(Beamer.Vehicle.CubeCarController who, Look look)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => All.Clear();
+
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
+        /// <summary>Hands up for a while.</summary>
+        public static void Scare(Vector3 from)
+        {
+            foreach (Shopkeeper one in All) if ((one.transform.position - from).sqrMagnitude < 14f * 14f) one.scared = 9f;
+        }
+
+        public void Shot(Vector3 push)
+        {
+            if (Down) return;
+            Down = true;
+            figure.GoLimp(push + Vector3.up * 1.6f, Vector3.Cross(Vector3.up, push.normalized) * 4f);
+        }
+
+        public void Initialize(Beamer.Vehicle.CubeCarController who, Look look, bool law = false)
         {
             player = who;
+            Law = law;
             home = transform.rotation;
             figure = Figure.Create(look, transform);
         }
 
         private void Update()
         {
+            if (Down) return;
             time += Time.deltaTime;
+            scared -= Time.deltaTime;
             Vector3 to = player.Place - transform.position;
             to.y = 0f;
             bool near = to.sqrMagnitude < 64f && to.sqrMagnitude > 0.1f;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, near ? Quaternion.LookRotation(to) : home, 200f * Time.deltaTime);
             figure.Idle(time);
+            if (scared > 0f)
+            {
+                float shake = Mathf.Sin(time * 31f) * 3f;
+                figure.ArmR.localRotation = Quaternion.Euler(-168f + shake, 0f, 12f);
+                figure.ArmL.localRotation = Quaternion.Euler(-168f - shake, 0f, -12f);
+                return;
+            }
             if (near && to.sqrMagnitude > 9f) figure.ArmR.localRotation = Quaternion.Euler(-150f, 0f, 14f + Mathf.Sin(time * 9f) * 20f);
         }
     }

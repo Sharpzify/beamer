@@ -380,7 +380,19 @@ namespace Beamer.World
                 }
                 line.Add(p2);
                 for (int k = 1; k + 1 < line.Count; k++) { Vector3 p = line[k]; p.y = Level(p, a, b); line[k] = p; }
-                for (int k = 0; k + 1 < line.Count; k++) surface.Quad(centre + thin, line[k] + thin, line[k + 1] + thin, centre + thin, tar);
+                // In rings, because the roads do not climb in a straight line: one flat piece from the middle to the edge would stick out of them.
+                float climb = 0f;
+                foreach (Vector3 p in line) climb = Mathf.Max(climb, Mathf.Abs(p.y - centre.y));
+                int rings = climb < 0.12f ? 1 : climb < 0.5f ? 3 : 5;
+                Vector3 Ring(int k, int ring)
+                {
+                    if (ring == 0) return centre + thin;
+                    Vector3 p = Vector3.Lerp(centre, line[k], ring / (float)rings);
+                    if (ring < rings) p.y = Level(p, a, b);
+                    return p + thin;
+                }
+                for (int k = 0; k + 1 < line.Count; k++)
+                    for (int ring = 0; ring < rings; ring++) surface.Quad(Ring(k, ring), Ring(k, ring + 1), Ring(k + 1, ring + 1), Ring(k + 1, ring), tar);
                 float Wide(int k)
                 {
                     if (a.Street && b.Street) return Walk;

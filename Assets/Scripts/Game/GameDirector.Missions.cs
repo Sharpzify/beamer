@@ -42,19 +42,19 @@ namespace Beamer.Game
             City("fay", "FAY", 4, 4, 2, -8f, 1, "suspension", Goal.Air, 2.5f, 75f, 2500, "My springs need a real test. The ramps are right down the road.", "Spend 2.5 seconds in the air, all jumps together",
                 "Somebody near the ramps {0} of here keeps talking about springs.");
             Home("gus", "GUS", 0, "engine", Goal.Speed, 160f, 75f, 2500, "I tuned an engine last night. Take the highway and show me what fast looks like!", "Reach {0} before the clock runs out",
-                "An old mechanic works {0} of here. Look for a dirt road off the Mesa Highway.");
+                "An old mechanic works {0} of here. Look for a dirt road off the Mesa Highway (55).");
             Home("tess", "TESS", 2, "tyres", Goal.Drift, 650f, 75f, 2500, "I have too many tyres. Turn some of them into smoke for me!", "Collect 650 drift points",
-                "Black smoke {0} of here again. A dirt road off the Sunrise Highway leads there.");
+                "Black smoke {0} of here again. A dirt road off the Sunrise Highway (10) leads there.");
             Home("finn", "OLD FINN", 3, "map", Goal.Drive, 0f, 160f, 3000, "I am drawing a new map, but my knees are done. Drive the corners of the city for me?", "Visit all four corners of the city",
-                "The man who drew the first map still lives {0} of here, off the Evergreen Highway.", CityBuilder.Node(0, 6), CityBuilder.Node(6, 6), CityBuilder.Node(6, 0), CityBuilder.Node(0, 0));
+                "The man who drew the first map still lives {0} of here, off the Evergreen Highway (12).", CityBuilder.Node(0, 6), CityBuilder.Node(6, 6), CityBuilder.Node(6, 0), CityBuilder.Node(0, 0));
             Home("rosa", "ROSA", 4, "titan1", Goal.Smash, 25f, 75f, 4000, "My ex left all this junk in my yard. Make it disappear!", "Smash 25 things",
-                "A woman {0} of here wants her yard cleared. Dirt road, right off Frostpeak Pass.");
+                "A woman {0} of here wants her yard cleared. Dirt road, right off Frostpeak Pass (90).");
             Home("hank", "HANK", 5, "tank", Goal.Drive, 0f, 90f, 3000, "My brother in Dusty Mesa ran dry. Bring him this can, quick!", "Drive to the gas station in Dusty Mesa",
-                "There is an old gas stop {0} of here, off the Sunrise Highway. No gas, though.", FindPump(Biome.Desert));
+                "There is an old gas stop {0} of here, off the Sunrise Highway (10). No gas, though.", FindPump(Biome.Desert));
             Home("dusty", "DUSTY", 6, "titan2", Goal.Speed, 185f, 90f, 5000, "Out here we measure friendship in speed. Find a long, straight road.", "Reach {0} before the clock runs out",
-                "One lonely light in the desert, far {0} of here, off the Timberline Highway.");
+                "One lonely light in the desert, far {0} of here, off the Timberline Highway (21).");
             Home("ivy", "IVY", 7, "titan3", Goal.Careful, 0.25f, 110f, 5000, "Fresh honey for the pizzeria in Beamer City. The jars break easily!", "Bring the honey to the pizzeria with less than 25% damage",
-                "Follow the bees {0}, into the woods along the Evergreen Highway.", CityBuilder.Pizzeria);
+                "Follow the bees {0}, into the woods along the Evergreen Highway (12).", CityBuilder.Pizzeria);
             Home("bjorn", "BJORN", 0, "titan4", Goal.Drift, 900f, 90f, 5000, "You call that sliding? The ice lake is at the end of my track.", "Collect 900 drift points",
                 "Somebody fishes in the ice {0} of here, past the last street of Frostpeak.");
 
@@ -134,8 +134,8 @@ namespace Beamer.Game
         /// <summary>The empty houses: which blueprint lies in the chest, and what people say about it.</summary>
         private static readonly (string Home, string Blueprint, string Rumor)[] Barns =
         {
-            ("empty1", "coupe2", "Nobody has seen the owner of that house {0} of here for years, nor their sports car. Dirt road off the Avalanche Highway."),
-            ("empty2", "coupe3", "A racer used to live {0} of here, off the Timberline Highway. They left everything behind.")
+            ("empty1", "coupe2", "Nobody has seen the owner of that house {0} of here for years, nor their sports car. Dirt road off the Avalanche Highway (88)."),
+            ("empty2", "coupe3", "A racer used to live {0} of here, off the Timberline Highway (21). They left everything behind.")
         };
 
         private static Vector3 HomeAt(string id) => WorldMap.Homes.Find(h => h.Id == id).Yard;
@@ -317,7 +317,7 @@ namespace Beamer.Game
         public string WalletText => Wallet.ToString("N0");
 
         /// <summary>The garage opens anywhere, except during an event.</summary>
-        public bool GarageOpen => Current == Activity.None && !GameOver;
+        public bool GarageOpen => Current == Activity.None && !GameOver && !Towing;
 
         /// <summary>Puts the chosen car, or a new part of it, on the road.</summary>
         public void FitCar(bool otherCar)

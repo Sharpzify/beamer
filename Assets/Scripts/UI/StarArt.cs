@@ -26,6 +26,30 @@ namespace Beamer.UI
             return (p - ba * h).magnitude * Mathf.Sign(p.y * ba.x - p.x * ba.y);
         }
 
+        private static float[] rim;
+
+        public static Vector2 Middle(Vector2 size) => new Vector2(size.x * 0.5f, size.y * 0.52f);
+
+        /// <summary>Where the edge of the picture's star is, clockwise from the top, for a star of this size on the screen.</summary>
+        public static Vector2 Rim(Vector2 size, float degrees)
+        {
+            if (rim == null)
+            {
+                rim = new float[90];
+                for (int i = 0; i < rim.Length; i++)
+                {
+                    float angle = i * 4f * Mathf.Deg2Rad, far = 0f;
+                    Vector2 way = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+                    while (far < 1f && Star(way * far, 0.6f, 0.52f) - 0.15f < 0f) far += 0.01f;
+                    rim[i] = far;
+                }
+            }
+            float at = Mathf.Repeat(degrees, 360f) / 4f;
+            int low = (int)at % 90;
+            float reach = Mathf.Lerp(rim[low], rim[(low + 1) % 90], at - (int)at), a = degrees * Mathf.Deg2Rad;
+            return Middle(size) + new Vector2(Mathf.Sin(a) * size.x, -Mathf.Cos(a) * size.y) * (reach * 0.5f);
+        }
+
         private static Color Over(Color under, Color over, float amount)
         {
             float a = over.a * Mathf.Clamp01(amount), all = a + under.a * (1f - a);

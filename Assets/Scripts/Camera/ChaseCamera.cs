@@ -124,6 +124,9 @@ namespace Beamer.Camera
         private Vector3 blendAt;
         private Quaternion blendTurn;
 
+        /// <summary>For a little scene around the car: watch it from this side, a bit further away. The mouse has a break.</summary>
+        public float? Beside { get; set; }
+
         /// <summary>1 while the player aims: closer, over the shoulder.</summary>
         public float Aim { get; set; }
         /// <summary>The view jumps up a little with every shot.</summary>
@@ -236,7 +239,7 @@ namespace Beamer.Camera
             shake = Mathf.MoveTowards(shake, 0f, dt * 1.6f);
             jolt = Mathf.MoveTowards(jolt, 0f, dt * 1.6f);
 
-            if (view == View.Hood)
+            if (view == View.Hood && !Beside.HasValue)
             {
                 Quaternion look = target.rotation * Quaternion.Euler(3f, orbitYaw, 0f);
                 transform.SetPositionAndRotation(target.TransformPoint(car.Spec.Eye) + ShakeOffset(speed01) * 0.5f, look);
@@ -257,7 +260,7 @@ namespace Beamer.Camera
             smoothedHeight = Mathf.Lerp(smoothedHeight, target.position.y, 1f - Mathf.Exp(-14f * dt));
             Vector3 focus = new Vector3(target.position.x, smoothedHeight + height * car.Spec.CameraHeight / 1.15f, target.position.z);
             Quaternion orbit = Quaternion.Euler(orbitPitch, yaw + orbitYaw, 0f);
-            float wantedDistance = (view == View.Far ? distance * 1.7f : distance) * car.Spec.CameraDistance + speed01 * 0.9f + pull;
+            float wantedDistance = (view == View.Far ? distance * 1.7f : distance) * car.Spec.CameraDistance + speed01 * 0.9f + pull + (Beside.HasValue ? 3.5f : 0f);
             float clear = wantedDistance;
             RaycastHit[] hits = castHits;
             int count = UnityEngine.Physics.SphereCastNonAlloc(focus, 0.3f, orbit * Vector3.back, hits, wantedDistance, ~(1 << Beamer.World.CityBuilder.PropLayer), QueryTriggerInteraction.Ignore);
@@ -287,6 +290,12 @@ namespace Beamer.Camera
 
         private void ReadOrbit(float dt)
         {
+            if (Beside.HasValue)
+            {
+                orbitYaw = Mathf.LerpAngle(orbitYaw, Beside.Value, 1f - Mathf.Exp(-3.5f * dt));
+                orbitPitch = Mathf.Lerp(orbitPitch, 14f, 1f - Mathf.Exp(-3.5f * dt));
+                return;
+            }
             Vector2 delta = Vector2.zero;
             if (Mouse.current != null)
             {

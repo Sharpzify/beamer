@@ -21,6 +21,8 @@ namespace Beamer.World
             CityKit.Add("W_Guns", DesertGuns());
             CityKit.Add("B_Chop", Rico());
             CityKit.Add("S_GunSign", RoadSign());
+            CityKit.Add("V_TowTruck", TowTruckBody());
+            CityKit.Add("V_TowWheel", TowTruckWheel());
             RegisterTowns();
             RegisterShops();
         }
